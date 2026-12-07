@@ -6,58 +6,71 @@
 <title>Hasta Samudrika Reader</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#2a1530">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta name="theme-color" content="#5a1222">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Samudrika">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Eczar:wght@500;700&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Eczar:wght@500;700&family=Hind:wght@400;500;600&family=Yatra+One&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a scholar's reading table, warm and exact, never fortune-teller kitsch.
-   IDEA: a hasta-chitra, the labelled palm chart of Samudrika manuscripts.
-   PICTURE: the photo as a chart, three rekhas traced and nine parvatas marked.
-   COLOUR and TYPE: white ground, aubergine ink, sindoor accent, turmeric support. Eczar + Hind (Devanagari-native).
-   LAYOUT: chart and controls first, then the three rekhas, fingers, parvatas and lakshanas, then the reading. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#170e1a);--ink:light-dark(#2a1530,#f3e9f2);--soft:light-dark(#6d5a70,#bfaec2);--line:light-dark(#eadfe8,#3a2a3e);--panel:light-dark(#faf5f9,#211625);--sindoor:light-dark(#c9341a,#ff6a4d);--haldi:light-dark(#c88a00,#f2b632);--ayu:#d23a1e;--matru:#3949ab;--pitru:#188a5a}
+/* VOICE: a scholar's reading table, rich like a Pahari miniature, never fortune-teller kitsch.
+   IDEA: a hasta-chitra, the labelled palm chart of a Samudrika manuscript.
+   PICTURE: the photo as a framed chart, three rekhas traced and nine parvatas marked.
+   COLOUR and TYPE: lac maroon and gold leaf over ivory paper; lapis and parrot green as inks. Yatra One wordmark, Eczar + Hind.
+   LAYOUT: maroon hero with the chart in a gold frame, ornamented section heads, lapis night for the reading. */
+:root{color-scheme:light dark;--bg:light-dark(#fbf5e9,#1b0b10);--ink:light-dark(#3a0f1a,#f5e7d0);--soft:light-dark(#7a5a4e,#c9ad94);--line:light-dark(#e6d3b0,#4a2a2e);--panel:light-dark(#f4e8cf,#26121a);--sindoor:light-dark(#b8321a,#ff7a57);--haldi:light-dark(#b8862e,#e2b75a);--gold:#c9973a;--lac:#5a1222;--lacdeep:#3e0a17;--lapis:#16255a;--ayu:#c8381c;--matru:#2b4a9c;--pitru:#2f7d3a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Hind,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Eczar,Georgia,serif;line-height:1.1;margin:0;text-wrap:balance}
-h2{font-size:clamp(26px,3.4vw,34px)}h3{font-size:21px}
-.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h2{font-size:clamp(28px,3.6vw,36px)}h3{font-size:21px}
+.band{padding:clamp(32px,4.5vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
 .dev{font-family:Eczar,serif;color:var(--sindoor)}
+.kicker{font-family:'Yatra One',Eczar,serif;color:var(--haldi);font-size:22px;display:block;margin-bottom:4px}
+.orn{height:20px;width:180px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22180%22%20height%3D%2220%22%20viewBox%3D%220%200%20180%2020%22%3E%3Cpath%20d%3D%22M0%2010%20H70%20M110%2010%20H180%22%20stroke%3D%22%23c9973a%22%20stroke-width%3D%221.4%22/%3E%3Ccircle%20cx%3D%2264%22%20cy%3D%2210%22%20r%3D%222%22%20fill%3D%22%23c9973a%22/%3E%3Ccircle%20cx%3D%22116%22%20cy%3D%2210%22%20r%3D%222%22%20fill%3D%22%23c9973a%22/%3E%3Cpath%20d%3D%22M90%202%20Q97%2010%2090%2018%20Q83%2010%2090%202%20Z%22%20fill%3D%22%23c9973a%22/%3E%3Cpath%20d%3D%22M90%2018%20Q78%2016%2074%206%20Q84%208%2090%2018%20Z%20M90%2018%20Q102%2016%20106%206%20Q96%208%2090%2018%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23c9973a%22%20stroke-width%3D%221.4%22/%3E%3C/svg%3E") no-repeat;margin:12px 0 8px}
+.trim{height:16px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2236%22%20height%3D%2216%22%20viewBox%3D%220%200%2036%2016%22%3E%3Cpath%20d%3D%22M0%202%20Q9%2016%2018%202%20Q27%2016%2036%202%22%20fill%3D%22none%22%20stroke%3D%22%23c9973a%22%20stroke-width%3D%221.6%22/%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2211%22%20r%3D%222%22%20fill%3D%22%23c9973a%22/%3E%3Cpath%20d%3D%22M0%2015%20H36%22%20stroke%3D%22%23c9973a%22%20stroke-width%3D%221%22/%3E%3C/svg%3E") repeat-x;background-color:var(--lacdeep)}
 .muted{color:var(--soft)}.small{font-size:14px}
-button,.btn{font:600 16px Hind,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
-button.primary,.btn.primary{background:var(--sindoor);border-color:var(--sindoor);color:#fff}
-button:focus-visible,.btn:focus-within,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--haldi);outline-offset:2px}
+button,.btn{font:600 16px Hind,sans-serif;min-height:46px;padding:0 20px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button.primary,.btn.primary{background:linear-gradient(180deg,#e7c06a,#b8862e);border-color:#8a5f16;color:#3a0f1a;box-shadow:0 2px 0 #8a5f16,inset 0 1px 0 rgba(255,255,255,.5)}
+button:focus-visible,.btn:focus-within,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.stars{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22120%22%20height%3D%22120%22%20viewBox%3D%220%200%20120%20120%22%3E%3Cg%20fill%3D%22%23e2b75a%22%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2222%22%20r%3D%221.2%22%20opacity%3D%22.7%22/%3E%3Ccircle%20cx%3D%2276%22%20cy%3D%2212%22%20r%3D%221%22%20opacity%3D%22.5%22/%3E%3Ccircle%20cx%3D%22102%22%20cy%3D%2264%22%20r%3D%221.4%22%20opacity%3D%22.6%22/%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2288%22%20r%3D%221%22%20opacity%3D%22.45%22/%3E%3Ccircle%20cx%3D%2264%22%20cy%3D%2254%22%20r%3D%22.8%22%20opacity%3D%22.5%22/%3E%3Ccircle%20cx%3D%2292%22%20cy%3D%22104%22%20r%3D%221.1%22%20opacity%3D%22.55%22/%3E%3C/g%3E%3C/svg%3E")}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:start}
-.hero h1{font-size:clamp(34px,5vw,52px)}
-.hero h1 .dev{display:block;font-size:.62em;margin-bottom:6px}
-.lede{font-size:17px;max-width:34em;margin:14px 0 22px}
+.lacband{--ink:#f8ecd6;--soft:#e2c9a8;--line:#7e2c3c;background:radial-gradient(120% 90% at 20% 0%,#7a1c2e 0%,var(--lac) 45%,var(--lacdeep) 100%);color:var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,64px);align-items:center}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.brand img{width:76px;height:76px;flex:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+.brand .word{font-family:'Yatra One',Eczar,serif;font-size:clamp(30px,4vw,40px);color:#e7c06a;line-height:1}
+.brand .sub{display:block;font:600 13px Hind,sans-serif;letter-spacing:.02em;color:var(--soft);margin-top:4px}
+.hero h1{font-size:clamp(34px,4.6vw,50px);color:#fbf3e2}
+.lede{font-size:17px;max-width:34em;margin:14px 0 24px;color:#f1dfc4}
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .controls input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
-.handpick{display:flex;gap:8px;align-items:center;margin-top:16px;flex-wrap:wrap}
-select{font:16px Hind,sans-serif;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.lacband button:not(.primary){color:#f8ecd6;border-color:#c9973a}
+.handpick{display:flex;gap:8px;align-items:center;margin-top:18px;flex-wrap:wrap}
+select{font:16px Hind,sans-serif;min-height:44px;border-radius:10px;border:1.5px solid var(--gold);background:#fbf3e2;color:#3a0f1a;padding:0 10px}
 .status{margin-top:16px;min-height:3.2em}
-.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:6px;max-width:420px}
-.bar i{display:block;height:100%;width:0;background:var(--haldi);transition:width .2s}
-.chart{position:relative;background:var(--panel);border-radius:18px;padding:14px;border:1px solid var(--line)}
-.chart canvas,.chart svg{display:block;width:100%;height:auto;border-radius:10px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14px}
+.bar{height:6px;background:rgba(255,255,255,.15);border-radius:6px;overflow:hidden;margin-top:6px;max-width:420px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e7c06a,#c9973a);transition:width .2s}
+.chart{--ink:#3a0f1a;--soft:#7a5a4e;--line:#e6d3b0;--bg:#fbf5e9;position:relative;background:#fbf3e2;color:var(--ink);padding:16px;border:2px solid var(--gold);outline:1px solid var(--gold);outline-offset:5px;border-radius:6px;margin:6px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.chart::before,.chart::after{content:"";position:absolute;width:22px;height:22px;border:2px solid var(--gold);border-radius:50%;background:var(--lac);top:-13px;left:-13px}
+.chart::after{left:auto;right:-13px}
+.chart canvas,.chart svg{display:block;width:100%;height:auto;border-radius:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:14px}
 .legend b{display:inline-block;width:18px;height:5px;border-radius:3px;vertical-align:middle;margin-right:6px}
 .mlegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-top:6px;color:var(--soft)}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="band"><div class="wrap hero">
+<section class="band lacband"><div class="wrap hero">
   <div>
-    <h1><span class="dev">हस्त सामुद्रिक</span>A Samudrika reading of your palm</h1>
+    <div class="brand"><img src="logo.svg" alt=""><div><span class="word">हस्त सामुद्रिक</span><span class="sub">Hasta Sāmudrika · the reading of the hand</span></div></div>
+    <h1>A Samudrika reading of your palm</h1>
     <p class="lede">Take a photo of your open palm, fingers up and in good light. A small model traces the three main lines in your browser, and each one is read the Hasta Samudrika way. Your photo never leaves your device.</p>
     <div class="controls">
       <label class="btn primary" for="file">Choose or take a photo<input id="file" type="file" accept="image/*"></label>
@@ -73,7 +86,7 @@ select{font:16px Hind,sans-serif;min-height:44px;border-radius:10px;border:1.5px
   </div>
   <div class="chart" id="chart">
     <svg id="placeholder" viewBox="0 0 400 440" role="img" aria-label="Diagram of a palm with the three rekhas and nine parvatas">
-      <g fill="var(--line)" stroke="var(--soft)" stroke-width="1.2">
+      <g fill="#f1dcb8" stroke="#a87b46" stroke-width="1.4">
         <rect x="118" y="40" width="44" height="160" rx="22"/><rect x="168" y="18" width="46" height="180" rx="23"/>
         <rect x="220" y="34" width="44" height="166" rx="22"/><rect x="270" y="78" width="40" height="130" rx="20"/>
         <rect x="40" y="190" width="46" height="150" rx="23" transform="rotate(-38 63 265)"/>
@@ -84,16 +97,16 @@ select{font:16px Hind,sans-serif;min-height:44px;border-radius:10px;border:1.5px
         <path d="M134 236 Q210 250 290 300" stroke="var(--matru)"/>
         <path d="M136 240 Q196 300 172 392" stroke="var(--pitru)"/>
       </g>
-      <g font-family="Eczar,serif" font-size="13" text-anchor="middle" fill="var(--ink)">
-        <g><circle cx="140" cy="202" r="13" fill="var(--bg)" stroke="var(--ink)"/><text x="140" y="207">गु</text></g>
-        <g><circle cx="191" cy="196" r="13" fill="var(--bg)" stroke="var(--ink)"/><text x="191" y="201">श</text></g>
-        <g><circle cx="242" cy="198" r="13" fill="var(--bg)" stroke="var(--ink)"/><text x="242" y="203">सू</text></g>
-        <g><circle cx="290" cy="212" r="13" fill="var(--bg)" stroke="var(--ink)"/><text x="290" y="217">बु</text></g>
-        <g><circle cx="140" cy="330" r="13" fill="var(--bg)" stroke="var(--ink)"/><text x="140" y="335">शु</text></g>
-        <g><circle cx="292" cy="352" r="13" fill="var(--bg)" stroke="var(--ink)"/><text x="292" y="357">चं</text></g>
-        <g><circle cx="296" cy="268" r="13" fill="var(--bg)" stroke="var(--ink)"/><text x="296" y="273">मं</text></g>
-        <g><circle cx="222" cy="300" r="13" fill="var(--bg)" stroke="var(--ink)"/><text x="222" y="305">रा</text></g>
-        <g><circle cx="224" cy="386" r="13" fill="var(--bg)" stroke="var(--ink)"/><text x="224" y="391">के</text></g>
+      <g font-family="Eczar,serif" font-size="13" text-anchor="middle" fill="#f6dca0">
+        <g><circle cx="140" cy="202" r="13" fill="#5a1222" stroke="#c9973a" stroke-width="1.5"/><text x="140" y="207">गु</text></g>
+        <g><circle cx="191" cy="196" r="13" fill="#5a1222" stroke="#c9973a" stroke-width="1.5"/><text x="191" y="201">श</text></g>
+        <g><circle cx="242" cy="198" r="13" fill="#5a1222" stroke="#c9973a" stroke-width="1.5"/><text x="242" y="203">सू</text></g>
+        <g><circle cx="290" cy="212" r="13" fill="#5a1222" stroke="#c9973a" stroke-width="1.5"/><text x="290" y="217">बु</text></g>
+        <g><circle cx="140" cy="330" r="13" fill="#5a1222" stroke="#c9973a" stroke-width="1.5"/><text x="140" y="335">शु</text></g>
+        <g><circle cx="292" cy="352" r="13" fill="#5a1222" stroke="#c9973a" stroke-width="1.5"/><text x="292" y="357">चं</text></g>
+        <g><circle cx="296" cy="268" r="13" fill="#5a1222" stroke="#c9973a" stroke-width="1.5"/><text x="296" y="273">मं</text></g>
+        <g><circle cx="222" cy="300" r="13" fill="#5a1222" stroke="#c9973a" stroke-width="1.5"/><text x="222" y="305">रा</text></g>
+        <g><circle cx="224" cy="386" r="13" fill="#5a1222" stroke="#c9973a" stroke-width="1.5"/><text x="224" y="391">के</text></g>
       </g>
     </svg>
     <canvas id="view" hidden></canvas>
@@ -106,11 +119,13 @@ select{font:16px Hind,sans-serif;min-height:44px;border-radius:10px;border:1.5px
     <p class="small muted" id="viewNote" style="margin:6px 0 0"></p>
   </div>
 </div></section>
+<div class="trim" aria-hidden="true"></div>
 
 <style>
 .lines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
-.card{border:1px solid var(--line);border-radius:16px;padding:18px 18px 8px;background:var(--bg);border-top:6px solid var(--c,var(--line))}
-.card .dev{font-size:24px;color:var(--c)}
+.card{position:relative;border:1.5px solid var(--gold);outline:1px solid var(--gold);outline-offset:-6px;border-radius:4px;padding:22px 22px 12px;background:light-dark(#fffaf0,#211017);box-shadow:0 8px 24px light-dark(rgba(90,18,34,.08),rgba(0,0,0,.4))}
+.card::before{content:"";position:absolute;top:14px;right:16px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,var(--c,var(--gold)) 0 38%,transparent 40%),radial-gradient(circle,transparent 0 58%,var(--gold) 60% 66%,transparent 68%)}
+.card .dev{font-size:26px;color:var(--c)}
 .card h3{margin-top:2px}.card .west{font-size:14px;color:var(--soft)}
 .facts{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px;font-size:15px}
 .facts li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding-bottom:5px}
@@ -121,7 +136,7 @@ select{font:16px Hind,sans-serif;min-height:44px;border-radius:10px;border:1.5px
 @media(max-width:900px){.lines{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band" style="background:var(--panel)"><div class="wrap">
-  <h2>The three rekhās</h2>
+  <span class="kicker">रेखा विचार</span><h2>The three rekhās</h2><div class="orn" aria-hidden="true"></div>
   <p class="note muted small">Classical Sāmudrika texts name the line that starts beneath the little finger the <i>Āyu rekhā</i> and the line that circles the thumb the <i>Pitṛ</i> or <i>Gotra rekhā</i>. Many modern Indian books instead call the thumb line the Jīvan rekhā. This page uses the classical names and gives the modern ones beside them.</p>
   <div class="lines" id="lines">
     <div class="card" style="--c:var(--ayu)"><div class="dev">आयु रेखा</div><h3>Āyu rekhā</h3><div class="west">Hṛdaya rekhā · heart line</div><p class="empty" style="margin-top:12px">Read after a photo is traced.</p></div>
@@ -136,50 +151,51 @@ select{font:16px Hind,sans-serif;min-height:44px;border-radius:10px;border:1.5px
 .mount{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .mount .nm{font-weight:600}.mount .nm .dev{font-size:17px;margin-right:6px}
 .mount .loc{grid-column:1/-1;font-size:13px;color:var(--soft)}
-.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.seg{display:inline-flex;border:1.5px solid var(--gold);border-radius:999px;overflow:hidden;background:light-dark(#fffaf0,#211017)}
 .seg input{position:absolute;opacity:0;width:1px;height:1px}
 .seg label{padding:0 11px;min-height:40px;display:flex;align-items:center;font-size:14px;cursor:pointer}
-.seg input:checked+label{background:var(--ink);color:var(--bg)}
+.seg input:checked+label{background:var(--lac);color:#f3d58e}
+.seg input[value=""]:checked+label{background:light-dark(#efe1c2,#3a2028);color:var(--ink)}
 .seg input:focus-visible+label{outline:3px solid var(--haldi)}
 .signs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin-top:14px}
-.sign{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer}
+.sign{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:light-dark(#fffaf0,#211017);transition:border-color .15s}
 .sign input{width:22px;height:22px;margin-top:3px;accent-color:var(--sindoor);flex:none}
 .sign b{display:block}.sign b .dev{margin-right:6px}
 .sign small{display:block;color:var(--soft);font-size:13px;line-height:1.4}
-.glyph{width:64px;height:64px;flex:none;border-radius:12px;background:light-dark(#f7e9df,#33222a);color:var(--sindoor);fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.glyph{width:64px;height:64px;flex:none;border-radius:50%;background:radial-gradient(circle,light-dark(#fbf0dc,#3a1a22) 60%,light-dark(#f0dcb4,#4a2430));box-shadow:inset 0 0 0 1.5px var(--gold);color:light-dark(#7a1c2e,#f3c26a);fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .sign .where{margin-top:3px;color:var(--ink);opacity:.8}
-.sign:has(input:checked){border-color:var(--sindoor);background:light-dark(#fff3ef,#2c1712)}
+.sign:has(input:checked){border-color:var(--gold);box-shadow:0 0 0 1.5px var(--gold);background:light-dark(#fdf1d8,#2e1820)}
 @media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.mount{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band"><div class="wrap two">
   <div>
-    <h2>Parvatas, by eye</h2>
+    <span class="kicker">पर्वत</span><h2>Parvatas, by eye</h2><div class="orn" aria-hidden="true"></div>
     <p class="muted small" style="max-width:36em">The model can't judge how raised a mount is. Press gently and look at the palm side-on, then mark each one. Your marks go into the reading below.</p>
     <div id="mounts"></div>
   </div>
   <div>
-    <h2>Śubha lakṣaṇas</h2>
+    <span class="kicker">शुभ लक्षण</span><h2>Śubha lakṣaṇas</h2><div class="orn" aria-hidden="true"></div>
     <p class="muted small" style="max-width:36em">Auspicious signs named in the Sāmudrika texts. Tick any you can see clearly, on the palm, the fingertips or the thumb joint. The drawings show each traditional shape. On a real hand a sign is made of small lines and is rarely this neat, so look for the overall outline.</p>
     <div class="signs" id="signs"></div>
   </div>
 </div></section>
 
 <style>
-.reading{background:var(--ink);color:var(--bg)}
-.reading .dev{color:var(--haldi)}
-.reading h2{color:var(--bg)}
+.reading{--ink:#f6ead2;background-color:var(--lapis);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23e2b75a'%3E%3Ccircle cx='14' cy='22' r='1.2' opacity='.7'/%3E%3Ccircle cx='76' cy='12' r='1' opacity='.5'/%3E%3Ccircle cx='102' cy='64' r='1.4' opacity='.6'/%3E%3Ccircle cx='40' cy='88' r='1' opacity='.45'/%3E%3Ccircle cx='64' cy='54' r='.8' opacity='.5'/%3E%3Ccircle cx='92' cy='104' r='1.1' opacity='.55'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(90% 120% at 80% 0%,#24387a,var(--lapis) 60%,#0d1638);color:#f6ead2;border-top:3px double var(--gold);border-bottom:3px double var(--gold)}
+.reading h2{color:#fbf3e2}
+#synth p:first-child{font-family:Eczar,serif;font-size:20px;color:#f3d58e}
 #synth{font-size:17px;max-width:46em;margin:16px 0}
 #synth p{margin:0 0 12px}
-.reading textarea{width:100%;min-height:110px;font:16px/1.5 Hind,sans-serif;border-radius:12px;border:0;padding:12px;background:var(--bg);color:var(--ink)}
-.reading button{border-color:var(--bg);color:var(--bg)}
-.reading button.primary{background:var(--haldi);border-color:var(--haldi);color:#2a1530}
+.reading textarea{width:100%;min-height:110px;font:16px/1.5 Hind,sans-serif;border-radius:6px;border:1.5px solid var(--gold);padding:12px;background:#fbf5e9;color:#3a0f1a}
+
 .credit{font-size:14px;color:var(--soft);max-width:62em}
+.credit b{color:#e7c06a}
 .credit a{color:inherit}
 </style>
 <section class="band reading"><div class="wrap">
-  <div class="dev" style="font-size:22px">फलादेश</div>
-  <h2>The reading</h2>
+  <span class="kicker" style="color:#e7c06a">फलादेश</span>
+  <h2>The reading</h2><div class="orn" aria-hidden="true"></div>
   <div id="synth"><p style="opacity:.75">Your reading appears here once a palm is traced. The parvata and lakṣaṇa marks above are added as you set them.</p></div>
   <label for="notes" class="small" style="display:block;margin-bottom:6px;opacity:.85">Reader's notes (included when you copy)</label>
   <textarea id="notes" placeholder="Your own observations: the other hand, the thumb, line quality, the nails…"></textarea>
@@ -190,7 +206,7 @@ select{font:16px Hind,sans-serif;min-height:44px;border-radius:10px;border:1.5px
   <textarea id="copyFallback" hidden readonly style="margin-top:10px"></textarea>
 </div></section>
 
-<section class="band"><div class="wrap credit">
+<section class="band lacband" style="padding-block:40px"><div class="wrap credit">
   <p><b>How it works.</b> MediaPipe finds your hand, then the photo is turned fingers-up and mirrored if needed, so the thumb is on the left. Next, an open-source segmentation model, <a href="https://github.com/samuelwbarber/palm-line-reader">palm-line-reader</a> by Sam Barber (MIT licence), traces the three lines. The page thins each line to a centre path and measures it against your knuckles and wrist. That gives where each line ends, its slope, how far it reaches and how many breaks it has. Those measurements are matched to readings in the Sāmudrika tradition.</p>
   <p><b>Limits.</b> The model only knows the three main lines. It can't see the Bhāgya (fate) line, minor lines, islands, forks or signs, and an angled photo or harsh light will throw it off. Use the tracing as a starting chart and confirm it with your own eye. The readings follow traditional interpretation and aren't predictions.</p>
 </div></section>
@@ -485,7 +501,7 @@ function drawView(crop, mask){
       ['रा',lerp(C,P[0],.18)],['के',add(lerp(C,P[0],.66),mul(u,.12))]];
     const r = Math.max(10, Math.min(16, ul*0.06));
     g.font = `600 ${Math.round(r*1.05)}px Eczar, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    for(const [t,p] of marks){ g.beginPath(); g.arc(p[0],p[1],r,0,Math.PI*2); g.fillStyle='rgba(255,255,255,.9)'; g.fill(); g.lineWidth=1.5; g.strokeStyle='#2a1530'; g.stroke(); g.fillStyle='#2a1530'; g.fillText(t,p[0],p[1]+1); }
+    for(const [t,p] of marks){ g.beginPath(); g.arc(p[0],p[1],r,0,Math.PI*2); g.fillStyle='rgba(90,18,34,.92)'; g.fill(); g.lineWidth=2; g.strokeStyle='#e7c06a'; g.stroke(); g.fillStyle='#f6dca0'; g.fillText(t,p[0],p[1]+1); }
   }
   $('placeholder').setAttribute('hidden',''); v.hidden = false;
   $('viewNote').textContent = (crop.pts ? 'Turned fingers-up' + (crop.flipped ? ' and shown mirrored, so the thumb is on the left' : '') + '. ' : 'No hand found, so the centre of the photo is used and the reading is approximate. ') + (crop.pts ? 'Mount markers are estimated from your knuckles.' : 'Try a flatter, brighter photo with the whole hand in frame.');
