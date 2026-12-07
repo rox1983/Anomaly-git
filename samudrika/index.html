@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hasta Samudrika Reader</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#2a1530">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Samudrika">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Eczar:wght@500;700&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a scholar's reading table, warm and exact, never fortune-teller kitsch.
+   IDEA: a hasta-chitra, the labelled palm chart of Samudrika manuscripts.
+   PICTURE: the photo as a chart, three rekhas traced and nine parvatas marked.
+   COLOUR and TYPE: white ground, aubergine ink, sindoor accent, turmeric support. Eczar + Hind (Devanagari-native).
+   LAYOUT: chart and controls first, then the three rekhas, fingers, parvatas and lakshanas, then the reading. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#170e1a);--ink:light-dark(#2a1530,#f3e9f2);--soft:light-dark(#6d5a70,#bfaec2);--line:light-dark(#eadfe8,#3a2a3e);--panel:light-dark(#faf5f9,#211625);--sindoor:light-dark(#c9341a,#ff6a4d);--haldi:light-dark(#c88a00,#f2b632);--ayu:#d23a1e;--matru:#3949ab;--pitru:#188a5a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Hind,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Eczar,Georgia,serif;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,34px)}h3{font-size:21px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.dev{font-family:Eczar,serif;color:var(--sindoor)}
+.muted{color:var(--soft)}.small{font-size:14px}
+button,.btn{font:600 16px Hind,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button.primary,.btn.primary{background:var(--sindoor);border-color:var(--sindoor);color:#fff}
+button:focus-visible,.btn:focus-within,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--haldi);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:start}
+.hero h1{font-size:clamp(34px,5vw,52px)}
+.hero h1 .dev{display:block;font-size:.62em;margin-bottom:6px}
+.lede{font-size:17px;max-width:34em;margin:14px 0 22px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.controls input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.handpick{display:flex;gap:8px;align-items:center;margin-top:16px;flex-wrap:wrap}
+select{font:16px Hind,sans-serif;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.status{margin-top:16px;min-height:3.2em}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:6px;max-width:420px}
+.bar i{display:block;height:100%;width:0;background:var(--haldi);transition:width .2s}
+.chart{position:relative;background:var(--panel);border-radius:18px;padding:14px;border:1px solid var(--line)}
+.chart canvas,.chart svg{display:block;width:100%;height:auto;border-radius:10px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14px}
+.legend b{display:inline-block;width:18px;height:5px;border-radius:3px;vertical-align:middle;margin-right:6px}
+.mlegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-top:6px;color:var(--soft)}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><div class="wrap hero">
+  <div>
+    <h1><span class="dev">हस्त सामुद्रिक</span>A Samudrika reading of your palm</h1>
+    <p class="lede">Take a photo of your open palm, fingers up and in good light. A small model traces the three main lines in your browser, and each one is read the Hasta Samudrika way. Your photo never leaves your device.</p>
+    <div class="controls">
+      <label class="btn primary" for="file">Choose or take a photo<input id="file" type="file" accept="image/*"></label>
+      <button id="sampleBtn" type="button">Try a sample palm</button>
+      <button id="flipBtn" type="button" hidden>Flip left–right</button>
+    </div>
+    <div class="handpick">
+      <label for="hand">This is the</label>
+      <select id="hand"><option value="right">right hand</option><option value="left">left hand</option></select>
+      <span class="muted small">Tradition reads the right hand for men and the left for women. Many readers compare both.</span>
+    </div>
+    <div class="status" id="status" aria-live="polite"><span class="muted small">The first reading downloads about 40 MB of model files, which takes a moment on mobile data.</span></div>
+  </div>
+  <div class="chart" id="chart">
+    <svg id="placeholder" viewBox="0 0 400 440" role="img" aria-label="Diagram of a palm with the three rekhas and nine parvatas">
+      <g fill="var(--line)" stroke="var(--soft)" stroke-width="1.2">
+        <rect x="118" y="40" width="44" height="160" rx="22"/><rect x="168" y="18" width="46" height="180" rx="23"/>
+        <rect x="220" y="34" width="44" height="166" rx="22"/><rect x="270" y="78" width="40" height="130" rx="20"/>
+        <rect x="40" y="190" width="46" height="150" rx="23" transform="rotate(-38 63 265)"/>
+        <path d="M110 180 Q108 300 150 380 Q200 430 260 410 Q320 380 318 190 Z"/>
+      </g>
+      <g fill="none" stroke-width="6" stroke-linecap="round">
+        <path d="M306 236 Q240 230 158 214" stroke="var(--ayu)"/>
+        <path d="M134 236 Q210 250 290 300" stroke="var(--matru)"/>
+        <path d="M136 240 Q196 300 172 392" stroke="var(--pitru)"/>
+      </g>
+      <g font-family="Eczar,serif" font-size="13" text-anchor="middle" fill="var(--ink)">
+        <g><circle cx="140" cy="202" r="13" fill="var(--bg)" stroke="var(--ink)"/><text x="140" y="207">गु</text></g>
+        <g><circle cx="191" cy="196" r="13" fill="var(--bg)" stroke="var(--ink)"/><text x="191" y="201">श</text></g>
+        <g><circle cx="242" cy="198" r="13" fill="var(--bg)" stroke="var(--ink)"/><text x="242" y="203">सू</text></g>
+        <g><circle cx="290" cy="212" r="13" fill="var(--bg)" stroke="var(--ink)"/><text x="290" y="217">बु</text></g>
+        <g><circle cx="140" cy="330" r="13" fill="var(--bg)" stroke="var(--ink)"/><text x="140" y="335">शु</text></g>
+        <g><circle cx="292" cy="352" r="13" fill="var(--bg)" stroke="var(--ink)"/><text x="292" y="357">चं</text></g>
+        <g><circle cx="296" cy="268" r="13" fill="var(--bg)" stroke="var(--ink)"/><text x="296" y="273">मं</text></g>
+        <g><circle cx="222" cy="300" r="13" fill="var(--bg)" stroke="var(--ink)"/><text x="222" y="305">रा</text></g>
+        <g><circle cx="224" cy="386" r="13" fill="var(--bg)" stroke="var(--ink)"/><text x="224" y="391">के</text></g>
+      </g>
+    </svg>
+    <canvas id="view" hidden></canvas>
+    <div class="legend">
+      <span><b style="background:var(--ayu)"></b>Āyu rekhā (heart line)</span>
+      <span><b style="background:var(--matru)"></b>Mātṛ rekhā (head line)</span>
+      <span><b style="background:var(--pitru)"></b>Pitṛ rekhā (life line)</span>
+    </div>
+    <div class="mlegend">गु Guru · श Śani · सू Sūrya · बु Budha · शु Śukra · चं Chandra · मं Maṅgala · रा Rāhu · के Ketu</div>
+    <p class="small muted" id="viewNote" style="margin:6px 0 0"></p>
+  </div>
+</div></section>
+
+<style>
+.lines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.card{border:1px solid var(--line);border-radius:16px;padding:18px 18px 8px;background:var(--bg);border-top:6px solid var(--c,var(--line))}
+.card .dev{font-size:24px;color:var(--c)}
+.card h3{margin-top:2px}.card .west{font-size:14px;color:var(--soft)}
+.facts{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px;font-size:15px}
+.facts li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding-bottom:5px}
+.facts li span:last-child{text-align:right;font-weight:600}
+.card p{margin:0 0 10px}
+.empty{color:var(--soft);font-style:italic}
+.note{max-width:62em;margin-top:12px}
+@media(max-width:900px){.lines{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="background:var(--panel)"><div class="wrap">
+  <h2>The three rekhās</h2>
+  <p class="note muted small">Classical Sāmudrika texts name the line that starts beneath the little finger the <i>Āyu rekhā</i> and the line that circles the thumb the <i>Pitṛ</i> or <i>Gotra rekhā</i>. Many modern Indian books instead call the thumb line the Jīvan rekhā. This page uses the classical names and gives the modern ones beside them.</p>
+  <div class="lines" id="lines">
+    <div class="card" style="--c:var(--ayu)"><div class="dev">आयु रेखा</div><h3>Āyu rekhā</h3><div class="west">Hṛdaya rekhā · heart line</div><p class="empty" style="margin-top:12px">Read after a photo is traced.</p></div>
+    <div class="card" style="--c:var(--matru)"><div class="dev">मातृ रेखा</div><h3>Mātṛ rekhā</h3><div class="west">Mastiṣka rekhā · head line</div><p class="empty" style="margin-top:12px">Read after a photo is traced.</p></div>
+    <div class="card" style="--c:var(--pitru)"><div class="dev">पितृ रेखा</div><h3>Pitṛ rekhā</h3><div class="west">Gotra / Jīvan rekhā · life line</div><p class="empty" style="margin-top:12px">Read after a photo is traced.</p></div>
+  </div>
+  <div id="fingers"></div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.mount{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.mount .nm{font-weight:600}.mount .nm .dev{font-size:17px;margin-right:6px}
+.mount .loc{grid-column:1/-1;font-size:13px;color:var(--soft)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label{padding:0 11px;min-height:40px;display:flex;align-items:center;font-size:14px;cursor:pointer}
+.seg input:checked+label{background:var(--ink);color:var(--bg)}
+.seg input:focus-visible+label{outline:3px solid var(--haldi)}
+.signs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.sign{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer}
+.sign input{width:22px;height:22px;margin-top:3px;accent-color:var(--sindoor);flex:none}
+.sign b{display:block}.sign b .dev{margin-right:6px}
+.sign small{display:block;color:var(--soft);font-size:13px;line-height:1.4}
+.sign:has(input:checked){border-color:var(--sindoor);background:light-dark(#fff3ef,#2c1712)}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.signs{grid-template-columns:minmax(0,1fr)}.mount{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Parvatas, by eye</h2>
+    <p class="muted small" style="max-width:36em">The model can't judge how raised a mount is. Press gently and look at the palm side-on, then mark each one. Your marks go into the reading below.</p>
+    <div id="mounts"></div>
+  </div>
+  <div>
+    <h2>Śubha lakṣaṇas</h2>
+    <p class="muted small" style="max-width:36em">Auspicious signs named in the Sāmudrika texts. Tick any you can see clearly, on the palm, the fingertips or the thumb joint.</p>
+    <div class="signs" id="signs"></div>
+  </div>
+</div></section>
+
+<style>
+.reading{background:var(--ink);color:var(--bg)}
+.reading .dev{color:var(--haldi)}
+.reading h2{color:var(--bg)}
+#synth{font-size:17px;max-width:46em;margin:16px 0}
+#synth p{margin:0 0 12px}
+.reading textarea{width:100%;min-height:110px;font:16px/1.5 Hind,sans-serif;border-radius:12px;border:0;padding:12px;background:var(--bg);color:var(--ink)}
+.reading button{border-color:var(--bg);color:var(--bg)}
+.reading button.primary{background:var(--haldi);border-color:var(--haldi);color:#2a1530}
+.credit{font-size:14px;color:var(--soft);max-width:62em}
+.credit a{color:inherit}
+</style>
+<section class="band reading"><div class="wrap">
+  <div class="dev" style="font-size:22px">फलादेश</div>
+  <h2>The reading</h2>
+  <div id="synth"><p style="opacity:.75">Your reading appears here once a palm is traced. The parvata and lakṣaṇa marks above are added as you set them.</p></div>
+  <label for="notes" class="small" style="display:block;margin-bottom:6px;opacity:.85">Reader's notes (included when you copy)</label>
+  <textarea id="notes" placeholder="Your own observations: the other hand, the thumb, line quality, the nails…"></textarea>
+  <div class="controls" style="margin-top:12px">
+    <button class="primary" id="copyBtn" type="button">Copy reading</button>
+    <span id="copyMsg" class="small" style="opacity:.85" aria-live="polite"></span>
+  </div>
+  <textarea id="copyFallback" hidden readonly style="margin-top:10px"></textarea>
+</div></section>
+
+<section class="band"><div class="wrap credit">
+  <p><b>How it works.</b> MediaPipe finds your hand, then the photo is turned fingers-up and mirrored if needed, so the thumb is on the left. Next, an open-source segmentation model, <a href="https://github.com/samuelwbarber/palm-line-reader">palm-line-reader</a> by Sam Barber (MIT licence), traces the three lines. The page thins each line to a centre path and measures it against your knuckles and wrist. That gives where each line ends, its slope, how far it reaches and how many breaks it has. Those measurements are matched to readings in the Sāmudrika tradition.</p>
+  <p><b>Limits.</b> The model only knows the three main lines. It can't see the Bhāgya (fate) line, minor lines, islands, forks or signs, and an angled photo or harsh light will throw it off. Use the tracing as a starting chart and confirm it with your own eye. The readings follow traditional interpretation and aren't predictions.</p>
+</div></section>
+
+<script>if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}</script>
+<script src="lib/ort.wasm.min.js"></script>
+<script type="module">
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S = 512;
+const state = { hasReading:false, lines:null, fingers:null, srcCanvas:null, flipped:false, extraFlip:false };
+
+/* ---------- reference data ---------- */
+const MOUNTS = [
+  {k:'guru', dev:'गुरु', n:'Guru', loc:'Below the index finger (tarjanī)', up:'dignity, leadership, a teacher’s temperament and a sense of dharma', hi:'pride and a wish to command', lo:'little ambition, or reluctance to lead'},
+  {k:'shani', dev:'शनि', n:'Śani', loc:'Below the middle finger (madhyamā)', up:'depth, discipline, patience and a serious mind', hi:'melancholy and a taste for solitude', lo:'a lighter, less brooding nature'},
+  {k:'surya', dev:'सूर्य', n:'Sūrya', loc:'Below the ring finger (anāmikā)', up:'honour, creativity and recognition', hi:'vanity and a hunger for display', lo:'a quieter public life'},
+  {k:'budha', dev:'बुध', n:'Budha', loc:'Below the little finger (kaniṣṭhikā)', up:'skill in speech, commerce and learning', hi:'cleverness that can turn to cunning', lo:'less ease with words or trade'},
+  {k:'shukra', dev:'शुक्र', n:'Śukra', loc:'Ball of the thumb, inside the Pitṛ rekhā', up:'warmth, vitality, love of beauty and the arts', hi:'indulgence and strong appetites', lo:'reserve and lower vitality'},
+  {k:'chandra', dev:'चन्द्र', n:'Chandra', loc:'Outer edge of the palm, opposite the thumb', up:'imagination, intuition and love of travel', hi:'restlessness and a drifting mind', lo:'a practical, grounded imagination'},
+  {k:'mangala', dev:'मंगल', n:'Maṅgala', loc:'Two places: above Śukra, and between Budha and Chandra', up:'courage, resolve and staying power', hi:'temper and combativeness', lo:'mildness, and avoidance of conflict'},
+  {k:'rahu', dev:'राहु', n:'Rāhu', loc:'Centre of the palm', up:'ambition and unconventional gains', hi:'turbulence and sudden reversals', lo:'a steadier, simpler path'},
+  {k:'ketu', dev:'केतु', n:'Ketu', loc:'Just above the wrist, centre', up:'detachment, insight and inherited merit', hi:'otherworldliness and a cut-off quality', lo:'worldly focus'}
+];
+const SIGNS = [
+  {k:'matsya', dev:'मत्स्य', n:'Matsya (fish)', m:'prosperity and piety, often growing later in life'},
+  {k:'shankha', dev:'शंख', n:'Śaṅkha (conch)', m:'learning, renown and wealth'},
+  {k:'chakra', dev:'चक्र', n:'Chakra (wheel)', m:'authority, a royal sign, success in rule or office'},
+  {k:'padma', dev:'पद्म', n:'Padma (lotus)', m:'Lakṣmī’s grace, prosperity and refinement'},
+  {k:'trishula', dev:'त्रिशूल', n:'Triśūla (trident)', m:'spiritual strength and success, honour when on Guru'},
+  {k:'dhvaja', dev:'ध्वज', n:'Dhvaja (flag)', m:'victory and renown'},
+  {k:'kalasha', dev:'कलश', n:'Kalaśa (pot)', m:'piety, generosity and religious works'},
+  {k:'svastika', dev:'स्वस्तिक', n:'Svastika', m:'auspiciousness and good fortune'},
+  {k:'yava', dev:'यव', n:'Yava (barley grain)', m:'on the thumb joint: comfort, wealth and learning'},
+  {k:'vajra', dev:'वज्र', n:'Vajra (thunderbolt)', m:'wealth and strength'},
+  {k:'chhatra', dev:'छत्र', n:'Chhatra (umbrella)', m:'high standing, protection of others'},
+  {k:'ankusha', dev:'अंकुश', n:'Aṅkuśa (goad)', m:'command over people and circumstance'}
+];
+$('mounts').innerHTML = MOUNTS.map(m => `<div class="mount"><div class="nm"><span class="dev">${m.dev}</span>${m.n}</div>
+  <div class="seg" role="radiogroup" aria-label="${m.n} parvata">${[['','Not marked'],['lo','Flat'],['up','Raised'],['hi','Prominent']].map(([v,l],i)=>`<input type="radio" name="m-${m.k}" id="m-${m.k}-${i}" value="${v}" ${i===0?'checked':''}><label for="m-${m.k}-${i}">${l}</label>`).join('')}</div>
+  <div class="loc">${m.loc}</div></div>`).join('');
+$('signs').innerHTML = SIGNS.map(s => `<label class="sign"><input type="checkbox" value="${s.k}"><span><b><span class="dev">${s.dev}</span>${s.n}</b><small>${s.m}</small></span></label>`).join('');
+
+/* ---------- loading with progress ---------- */
+const FILES = { onnx:'models/palm_lines_fp16.onnx', task:'models/hand_landmarker.task', ortWasm:'lib/ort-wasm-simd-threaded.wasm' };
+const TOTAL = 11284720 + 7819105 + 11246032;
+let got = 0, engine = null;
+function setStatus(html, frac){ $('status').innerHTML = html + (frac!=null ? `<div class="bar"><i style="width:${Math.round(frac*100)}%"></i></div>` : ''); }
+async function fetchBytes(url){
+  const r = await fetch(url); if(!r.ok) throw new Error(`Could not load ${url} (${r.status})`);
+  if(!r.body || !r.body.getReader){ const b = new Uint8Array(await r.arrayBuffer()); got += b.length; return b; }
+  const rd = r.body.getReader(), parts = []; let n = 0;
+  for(;;){ const {done, value} = await rd.read(); if(done) break; parts.push(value); n += value.length; got += value.length;
+    setStatus(`Loading the models… ${(got/1048576).toFixed(1)} of ${(TOTAL/1048576).toFixed(0)} MB`, Math.min(got/TOTAL, 1)); }
+  const out = new Uint8Array(n); let o = 0; for(const p of parts){ out.set(p, o); o += p.length; } return out;
+}
+async function getEngine(){
+  if(engine) return engine;
+  engine = (async () => {
+    setStatus('Loading the models…', 0);
+    const ort = window.ort;
+    if(!ort) throw new Error('The ONNX runtime did not load.');
+    const base = new URL('./', location.href).href;
+    ort.env.wasm.numThreads = 1; ort.env.wasm.proxy = false;
+    ort.env.wasm.wasmPaths = { mjs: base + 'lib/ort-wasm-simd-threaded.js', wasm: base + 'lib/ort-wasm-simd-threaded.wasm' };
+    const [onnx, task, wasmBin] = await Promise.all([fetchBytes(FILES.onnx), fetchBytes(FILES.task), fetchBytes(FILES.ortWasm)]);
+    ort.env.wasm.wasmBinary = wasmBin.buffer;
+    setStatus('Starting the line model…', 1);
+    const session = await ort.InferenceSession.create(onnx, { executionProviders:['wasm'], graphOptimizationLevel:'all' });
+    let landmarker = null;
+    try {
+      const vision = await import('./lib/vision_bundle.js');
+      landmarker = await vision.HandLandmarker.createFromOptions(
+        { wasmLoaderPath: base + 'lib/wasm/vision_wasm_internal.js', wasmBinaryPath: base + 'lib/wasm/vision_wasm_internal.wasm' },
+        { baseOptions:{ modelAssetBuffer: task, delegate:'CPU' }, runningMode:'IMAGE', numHands:1, minHandDetectionConfidence:0.3 });
+    } catch(e){ console.warn('Hand landmarker unavailable', e); }
+    return { ort, session, landmarker };
+  })();
+  try { return await engine; } catch(e){ engine = null; throw e; }
+}
+
+/* ---------- geometry ---------- */
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]], add=(a,b)=>[a[0]+b[0],a[1]+b[1]], mul=(a,k)=>[a[0]*k,a[1]*k];
+const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t], dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function rot(p,c,r){ const s=Math.sin(r), co=Math.cos(r), d=sub(p,c); return [c[0]+d[0]*co-d[1]*s, c[1]+d[0]*s+d[1]*co]; }
+
+function toCanvas(img, maxSide){
+  const w = img.naturalWidth||img.width, h = img.naturalHeight||img.height, k = Math.min(1, maxSide/Math.max(w,h));
+  const c = document.createElement('canvas'); c.width = Math.round(w*k); c.height = Math.round(h*k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c;
+}
+// Rotate fingers-up, crop around the landmarks, mirror so the thumb sits on the left (matches training crops).
+function cropHand(src, lm){
+  const w = src.width, h = src.height;
+  if(!lm){
+    const side = Math.min(w,h), c = document.createElement('canvas'); c.width = c.height = side;
+    c.getContext('2d').drawImage(src, (w-side)/2, (h-side)/2, side, side, 0, 0, side, side);
+    return { canvas:c, pts:null, flipped:false };
+  }
+  let pts = lm.map(p => [p.x*w, p.y*h]);
+  const v = sub(pts[9], pts[0]), r = -Math.PI/2 - Math.atan2(v[1], v[0]);
+  const ctr = mul(pts.reduce((a,p)=>add(a,p),[0,0]), 1/pts.length);
+  pts = pts.map(p => rot(p, ctr, r));
+  const xs = pts.map(p=>p[0]), ys = pts.map(p=>p[1]);
+  const bw = Math.max(...xs)-Math.min(...xs), bh = Math.max(...ys)-Math.min(...ys), m = 0.14*Math.max(bw,bh);
+  const x0 = Math.min(...xs)-m, y0 = Math.min(...ys)-m, cw = Math.ceil(bw+2*m), ch = Math.ceil(bh+2*m);
+  const flip = pts[4][0] > pts[17][0];
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+  const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0,0,cw,ch);
+  if(flip){ g.translate(cw,0); g.scale(-1,1); }
+  g.translate(-x0,-y0); g.translate(ctr[0],ctr[1]); g.rotate(r); g.translate(-ctr[0],-ctr[1]); g.drawImage(src,0,0);
+  pts = pts.map(p => { const q = [p[0]-x0, p[1]-y0]; return flip ? [cw-q[0], q[1]] : q; });
+  return { canvas:c, pts, flipped:flip };
+}
+function mirrorCrop(crop){
+  const c = document.createElement('canvas'); c.width = crop.canvas.width; c.height = crop.canvas.height;
+  const g = c.getContext('2d'); g.translate(c.width,0); g.scale(-1,1); g.drawImage(crop.canvas,0,0);
+  return { canvas:c, pts: crop.pts ? crop.pts.map(p=>[c.width-p[0],p[1]]) : null, flipped: !crop.flipped };
+}
+
+/* ---------- inference ---------- */
+async function segment(eng, canvas){
+  const c = document.createElement('canvas'); c.width = c.height = S;
+  const g = c.getContext('2d', { willReadFrequently:true }); g.drawImage(canvas, 0, 0, S, S);
+  const d = g.getImageData(0,0,S,S).data, P = S*S, x = new Float32Array(3*P);
+  const mean=[0.485,0.456,0.406], std=[0.229,0.224,0.225];
+  for(let i=0,p=0;i<P;i++,p+=4){ x[i]=(d[p]/255-mean[0])/std[0]; x[P+i]=(d[p+1]/255-mean[1])/std[1]; x[2*P+i]=(d[p+2]/255-mean[2])/std[2]; }
+  const s = eng.session, out = await s.run({ [s.inputNames[0]]: new eng.ort.Tensor('float32', x, [1,3,S,S]) });
+  const L = out[s.outputNames[0]].data, mask = new Uint8Array(P);
+  for(let i=0;i<P;i++){ let b=0, bv=L[i]; for(let k=1;k<4;k++){ const v=L[k*P+i]; if(v>bv){bv=v;b=k;} } mask[i]=b; }
+  return mask;
+}
+
+/* ---------- mask analysis ---------- */
+function components(bin){
+  const lab = new Int32Array(S*S), sizes = [0], st = new Int32Array(S*S); let n = 0;
+  for(let i=0;i<S*S;i++){ if(!bin[i]||lab[i]) continue; n++; let sp=0, cnt=0; st[sp++]=i; lab[i]=n;
+    while(sp){ const j=st[--sp]; cnt++; const x=j%S, y=(j/S)|0;
+      for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){ const xx=x+dx, yy=y+dy; if(xx<0||yy<0||xx>=S||yy>=S) continue; const k=yy*S+xx; if(bin[k]&&!lab[k]){lab[k]=n;st[sp++]=k;} } }
+    sizes.push(cnt); }
+  return { lab, sizes };
+}
+function thin(b){
+  let x0=S,y0=S,x1=0,y1=0; for(let i=0;i<S*S;i++) if(b[i]){ const x=i%S,y=(i/S)|0; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
+  x0=Math.max(1,x0); y0=Math.max(1,y0); x1=Math.min(S-2,x1); y1=Math.min(S-2,y1);
+  const del=[]; let changed=true, it=0;
+  while(changed && it++<40){ changed=false;
+    for(let step=0;step<2;step++){ del.length=0;
+      for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){ const i=y*S+x; if(!b[i]) continue;
+        const p2=b[i-S],p3=b[i-S+1],p4=b[i+1],p5=b[i+S+1],p6=b[i+S],p7=b[i+S-1],p8=b[i-1],p9=b[i-S-1];
+        const B=p2+p3+p4+p5+p6+p7+p8+p9; if(B<2||B>6) continue;
+        const seq=[p2,p3,p4,p5,p6,p7,p8,p9,p2]; let A=0; for(let k=0;k<8;k++) if(!seq[k]&&seq[k+1]) A++; if(A!==1) continue;
+        if(step===0){ if(p2&&p4&&p6) continue; if(p4&&p6&&p8) continue; } else { if(p2&&p4&&p8) continue; if(p2&&p6&&p8) continue; }
+        del.push(i); }
+      for(const i of del) b[i]=0; if(del.length) changed=true; } }
+  return b;
+}
+function analyseLine(mask, cls, sx, sy){
+  const bin = new Uint8Array(S*S); let total = 0;
+  for(let i=0;i<S*S;i++) if(mask[i]===cls){ bin[i]=1; total++; }
+  if(total < 60) return null;
+  const { lab, sizes } = components(bin), keep = new Set();
+  sizes.forEach((n,id) => { if(id && n >= Math.max(25, 0.05*total)) keep.add(id); });
+  if(!keep.size) return null;
+  for(let i=0;i<S*S;i++) if(bin[i] && !keep.has(lab[i])) bin[i]=0;
+  thin(bin);
+  const pts = []; for(let i=0;i<S*S;i++) if(bin[i]) pts.push([(i%S)*sx, ((i/S)|0)*sy]);
+  if(pts.length < 8) return null;
+  return { pts, pieces: keep.size, length: pts.length*((sx+sy)/2)*1.08 };
+}
+function frameFrom(pts, cw, ch){
+  if(pts){
+    const P = pts, C = mul([0,5,9,13,17].reduce((a,i)=>add(a,P[i]),[0,0]),1/5);
+    return { approx:false, P, C, palmW:dist(P[5],P[17]), palmL:dist(P[0],P[9]), xI:P[5][0], xM:P[9][0], xR:P[13][0], xP:P[17][0],
+      mcpY:(P[5][1]+P[9][1]+P[13][1]+P[17][1])/4, wristY:P[0][1] };
+  }
+  return { approx:true, P:null, C:[cw*.5,ch*.62], palmW:cw*.42, palmL:ch*.42, xI:cw*.32, xM:cw*.46, xR:cw*.59, xP:cw*.71, mcpY:ch*.45, wristY:ch*.95 };
+}
+const extreme = (pts, f) => pts.reduce((b,p) => f(p) < f(b) ? p : b);
+function chordDev(pts, a, b){
+  const L = dist(a,b) || 1; let m = 0;
+  for(const p of pts){ const d = Math.abs((b[0]-a[0])*(a[1]-p[1]) - (a[0]-p[0])*(b[1]-a[1]))/L; if(d>m) m=d; }
+  return m / L;
+}
+function measure(mask, crop){
+  const cw = crop.canvas.width, ch = crop.canvas.height, sx = cw/S, sy = ch/S, F = frameFrom(crop.pts, cw, ch);
+  const heart = analyseLine(mask,1,sx,sy), head = analyseLine(mask,2,sx,sy), life = analyseLine(mask,3,sx,sy);
+  const R = { F, heart:null, head:null, life:null, close:false };
+  if(heart){ const L = extreme(heart.pts,p=>p[0]), Rt = extreme(heart.pts,p=>-p[0]);
+    R.heart = { ...heart, endX:L[0], span:(Rt[0]-L[0])/F.palmW, curve:chordDev(heart.pts,L,Rt), rise:(Rt[1]-L[1])/F.palmL }; }
+  if(head){ const L = extreme(head.pts,p=>p[0]), Rt = extreme(head.pts,p=>-p[0]);
+    let joinD = Infinity; if(life){ for(const p of life.pts){ const d = dist(p,L); if(d<joinD) joinD = d; } }
+    R.head = { ...head, endX:Rt[0], span:(Rt[0]-L[0])/F.palmW, slope:Math.atan2(Rt[1]-L[1], Rt[0]-L[0])*180/Math.PI, join: life ? joinD/F.palmW : null }; }
+  if(life){ const T = extreme(life.pts,p=>p[1]), B = extreme(life.pts,p=>-p[1]), maxX = Math.max(...life.pts.map(p=>p[0]));
+    R.life = { ...life, reach:(B[1]-F.mcpY)/(F.wristY-F.mcpY), sweep:(maxX-F.xI)/((F.xM-F.xI)||1), top:T }; }
+  if(heart && head){
+    const col = (pts) => { const m = new Map(); for(const p of pts){ const k = Math.round(p[0]/(8*sx)); if(!m.has(k)) m.set(k,[]); m.get(k).push(p[1]); } return m; };
+    const a = col(heart.pts), b = col(head.pts), gaps = [];
+    for(const [k,ys] of a) if(b.has(k)){ const ya = ys.reduce((s,v)=>s+v,0)/ys.length, yb = b.get(k).reduce((s,v)=>s+v,0)/b.get(k).length; gaps.push(Math.abs(yb-ya)); }
+    if(gaps.length > 5){ gaps.sort((x,y)=>x-y); R.close = gaps[gaps.length>>1]/F.palmL < 0.06; }
+  }
+  return R;
+}
+function fingerFacts(P){
+  if(!P) return null;
+  const len = ids => ids.slice(1).reduce((s,id,i)=>s+dist(P[ids[i]],P[id]),0);
+  const ix = len([5,6,7,8]), md = len([9,10,11,12]), rg = len([13,14,15,16]), lt = len([17,18,19,20]);
+  return { ir: ix/rg, lr: lt/rg, mi: md/Math.max(ix,rg) };
+}
+
+/* ---------- interpretation ---------- */
+const brk = n => n<=1 ? 'none' : `${n-1} gap${n>2?'s':''}`;
+function readAyu(h, F){
+  if(!h) return { facts:[], text:['The Āyu rekhā wasn’t traced clearly. Try brighter, even light with the palm flat.'] };
+  const midIM=(F.xI+F.xM)/2, midMR=(F.xM+F.xR)/2; let end, t=[];
+  if(h.endX < F.xI - 0.08*F.palmW){ end='past Guru, to the palm’s edge'; t.push('It runs past the Guru parvata towards the palm’s edge. Tradition reads this as intense, idealistic devotion in love and friendship. Classical texts also treat a full-length Āyu rekhā as a sign of a long life.'); }
+  else if(h.endX < midIM){ end='under Guru (index)'; t.push('It ends on the Guru parvata, the form tradition praises most: steady, generous affection guided by principle, and a full span of life in the classical reckoning.'); }
+  else if(h.endX < F.xM){ end='between Guru and Śani'; t.push('It ends between Guru and Śani. This is a balanced line, warm but practical in affection, giving love and duty roughly equal weight.'); }
+  else if(h.endX < midMR){ end='under Śani (middle)'; t.push('It ends beneath Śani. Tradition reads affection here as more reserved and shaped by duty. Feelings run deep but aren’t always spoken.'); }
+  else { end='short, under Sūrya'; t.push('It looks short, ending around Sūrya. Classical texts read a short Āyu rekhā cautiously, but most modern readers take it to mean reserved emotional expression, not a measure of years. Check it against the other hand, and against the photo itself, because the end of this line is easy to lose in shadow.'); }
+  const shape = h.curve > 0.12 ? 'curved' : h.curve < 0.06 ? 'nearly straight' : 'gently curved';
+  t.push(shape==='curved' ? 'The marked curve suggests feelings that are expressed openly and warmly.' : shape==='nearly straight' ? 'Its straight course suggests emotions held in check by reason.' : 'Its gentle curve balances warmth with restraint.');
+  if(h.rise > 0.08) t.push('Its inner end rises towards the fingers, which tradition reads as hopeful, aspiring love.');
+  if(h.pieces > 1) t.push('The trace shows breaks. Tradition reads these as emotional upheavals or interruptions, softened if a fine parallel line bridges the gap.');
+  return { facts:[['Ends', end], ['Shape', shape], ['Breaks', brk(h.pieces)]], text:t };
+}
+function readMatru(h, F){
+  if(!h) return { facts:[], text:['The Mātṛ rekhā wasn’t traced clearly. Try brighter, even light with the palm flat.'] };
+  const t=[]; let start='—', end, slope;
+  if(h.join!=null){ if(h.join < 0.07){ start='joined to Pitṛ'; t.push('It begins joined to the Pitṛ rekhā. Tradition reads a careful, considered mind, close ties to family in early life, and decisions taken with counsel.'); }
+    else if(h.join < 0.16){ start='close to Pitṛ'; t.push('It begins just apart from the Pitṛ rekhā, a measured independence that weighs advice and then decides alone.'); }
+    else { start='apart from Pitṛ'; t.push('It begins well apart from the Pitṛ rekhā. Tradition reads self-reliance, boldness of thought and early independence from family.'); } }
+  if(h.endX < F.xM){ end='very short'; t.push('It is very short, a mind focused on the immediate and practical.'); }
+  else if(h.endX < F.xR){ end='under Śani'; t.push('It ends beneath Śani: concentrated, practical judgement over speculation.'); }
+  else if(h.endX < F.xP){ end='under Sūrya'; t.push('It ends beneath Sūrya. Tradition reads sound judgement with a creative streak.'); }
+  else { end='to Budha and beyond'; t.push('It reaches towards Budha, a wide-ranging intellect with many interests, skilled in speech, learning and commerce, which is Budha’s domain.'); }
+  if(h.slope < 15){ slope='straight'; t.push('Its straight course reads as logical, worldly and realistic.'); }
+  else if(h.slope < 35){ slope='gently sloping'; t.push('A gentle slope balances reason with imagination.'); }
+  else { slope='dipping to Chandra'; t.push('It dips towards the Chandra parvata. Tradition reads imagination, intuition, and a poetic or artistic bent.'); }
+  if(h.pieces > 1) t.push('Breaks in the trace are read as changes in outlook or direction of study.');
+  return { facts:[['Start', start], ['Ends', end], ['Slope', `${slope} (${Math.round(h.slope)}°)`], ['Breaks', brk(h.pieces)]], text:t };
+}
+function readPitru(h, F){
+  if(!h) return { facts:[], text:['The Pitṛ rekhā wasn’t traced clearly. Try brighter, even light with the palm flat.'] };
+  const t=[]; let reach, arc;
+  if(h.reach >= 0.85){ reach='to the maṇibandha'; t.push('It sweeps all the way down to the maṇibandha (wrist). Tradition reads strong vitality, a sound constitution and a well-supported lineage (gotra).'); }
+  else if(h.reach >= 0.6){ reach='most of the palm'; t.push('It runs well down the palm: good vitality and steady progress through life.'); }
+  else { reach='short'; t.push('It looks short. Tradition doesn’t read a short Pitṛ rekhā as a short life: it is weighed against the Āyu rekhā, the other hand and any sister line. A faint lower end is also easily missed in a photo.'); }
+  if(h.sweep >= 0.8){ arc='wide'; t.push('Its wide arc gives the Śukra parvata room. Tradition reads warmth, vigour and a generous appetite for life.'); }
+  else if(h.sweep >= 0.4){ arc='moderate'; t.push('A moderate arc reads as balanced energy, neither lavish nor held back.'); }
+  else { arc='close to the thumb'; t.push('It hugs the thumb, which tradition reads as conserved energy and a more inward, reserved nature.'); }
+  if(h.pieces > 1) t.push('Breaks are read as changes of health, home or direction. Classically, look for a sister line that bridges the gap.');
+  return { facts:[['Reaches', reach], ['Arc', arc], ['Breaks', brk(h.pieces)]], text:t };
+}
+function readFingers(f){
+  if(!f) return null; const t=[];
+  if(f.ir > 1.04) t.push('The tarjanī (Guru’s finger) is longer than the anāmikā: leadership, ambition and a strong sense of right conduct.');
+  else if(f.ir < 0.96) t.push('The anāmikā (Sūrya’s finger) is longer than the tarjanī: creativity, love of beauty and recognition, and a readiness to take risks.');
+  else t.push('The tarjanī and anāmikā are about equal, so Guru’s authority and Sūrya’s creativity are in balance.');
+  if(f.lr >= 0.82) t.push('A long kaniṣṭhikā gives Budha’s gifts of eloquence, wit and skill in trade.');
+  else if(f.lr < 0.70) t.push('A short kaniṣṭhikā is read as directness more than diplomacy in speech.');
+  return t;
+}
+
+/* ---------- rendering ---------- */
+function drawView(crop, mask){
+  const cw = crop.canvas.width, ch = crop.canvas.height, k = Math.min(1, 900/Math.max(cw,ch));
+  const v = $('view'), dw = Math.round(cw*k), dh = Math.round(ch*k); v.width = dw; v.height = dh;
+  const g = v.getContext('2d'); g.drawImage(crop.canvas, 0, 0, dw, dh);
+  const cols = [null,[210,58,30],[57,73,171],[24,138,90]], o = document.createElement('canvas'); o.width = o.height = S;
+  const og = o.getContext('2d'), im = og.createImageData(S,S);
+  for(let i=0;i<S*S;i++){ const c = cols[mask[i]]; if(!c) continue; im.data[i*4]=c[0]; im.data[i*4+1]=c[1]; im.data[i*4+2]=c[2]; im.data[i*4+3]=225; }
+  og.putImageData(im,0,0); g.imageSmoothingEnabled = true; g.drawImage(o, 0, 0, dw, dh);
+  if(crop.pts){
+    const P = crop.pts.map(p=>mul(p,k)), C = mul([0,5,9,13,17].reduce((a,i)=>add(a,P[i]),[0,0]),1/5);
+    const u = sub(P[17],P[5]), ul = Math.hypot(u[0],u[1])||1, out = mul(u, 0.3);
+    const marks = [['गु',lerp(P[5],P[6],.14)],['श',lerp(P[9],P[10],.12)],['सू',lerp(P[13],P[14],.12)],['बु',lerp(P[17],P[18],.14)],
+      ['शु',lerp(P[1],C,.34)],['चं',add(lerp(P[17],P[0],.66),out)],['मं',add(lerp(P[17],P[0],.36),mul(out,.75))],['मं',lerp(lerp(P[5],P[1],.45),C,.2)],
+      ['रा',lerp(C,P[0],.18)],['के',add(lerp(C,P[0],.66),mul(u,.12))]];
+    const r = Math.max(10, Math.min(16, ul*0.06));
+    g.font = `600 ${Math.round(r*1.05)}px Eczar, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for(const [t,p] of marks){ g.beginPath(); g.arc(p[0],p[1],r,0,Math.PI*2); g.fillStyle='rgba(255,255,255,.9)'; g.fill(); g.lineWidth=1.5; g.strokeStyle='#2a1530'; g.stroke(); g.fillStyle='#2a1530'; g.fillText(t,p[0],p[1]+1); }
+  }
+  $('placeholder').setAttribute('hidden',''); v.hidden = false;
+  $('viewNote').textContent = (crop.pts ? 'Turned fingers-up' + (crop.flipped ? ' and shown mirrored, so the thumb is on the left' : '') + '. ' : 'No hand found, so the centre of the photo is used and the reading is approximate. ') + (crop.pts ? 'Mount markers are estimated from your knuckles.' : 'Try a flatter, brighter photo with the whole hand in frame.');
+}
+function card(cls, dev, name, west, color, r){
+  return `<div class="card" style="--c:${color}"><div class="dev">${dev}</div><h3>${name}</h3><div class="west">${west}</div>
+    ${r.facts.length ? `<ul class="facts">${r.facts.map(([a,b])=>`<li><span>${esc(a)}</span><span>${esc(b)}</span></li>`).join('')}</ul>` : '<div style="height:12px"></div>'}
+    ${r.text.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`;
+}
+function renderLines(){
+  const L = state.lines;
+  $('lines').innerHTML = card(1,'आयु रेखा','Āyu rekhā','Hṛdaya rekhā · heart line','var(--ayu)',L.ayu) +
+    card(2,'मातृ रेखा','Mātṛ rekhā','Mastiṣka rekhā · head line','var(--matru)',L.matru) +
+    card(3,'पितृ रेखा','Pitṛ rekhā','Gotra / Jīvan rekhā · life line','var(--pitru)',L.pitru);
+  const f = state.fingers;
+  $('fingers').innerHTML = (L.close ? `<p class="note"><b>Note:</b> the Āyu and Mātṛ rekhās run unusually close together, and may even be a single line across the palm. Tradition reads that as a strong, single-minded nature in which feeling and thought act as one. Check it by eye.</p>` : '') +
+    (f ? `<div class="card" style="--c:var(--haldi);margin-top:18px"><div class="dev">अङ्गुलि</div><h3>Aṅguli, the fingers</h3><div class="west">Measured from the knuckle landmarks. Spread fingers or an angled photo can skew this.</div><div style="height:10px"></div>${f.map(p=>`<p>${esc(p)}</p>`).join('')}</div>` : '');
+}
+function gather(){
+  const mounts = MOUNTS.map(m => ({ m, v: (document.querySelector(`input[name="m-${m.k}"]:checked`)||{}).value || '' })).filter(x=>x.v);
+  const signs = [...document.querySelectorAll('#signs input:checked')].map(i => SIGNS.find(s=>s.k===i.value));
+  return { mounts, signs };
+}
+function synthesis(){
+  const { mounts, signs } = gather(), out = [];
+  if(state.hasReading){
+    const L = state.lines;
+    out.push(`Reading of the ${$('hand').value} hand.`, `Āyu rekhā: ${L.ayu.text[0]}`, `Mātṛ rekhā: ${L.matru.text[0]}`, `Pitṛ rekhā: ${L.pitru.text[0]}`);
+    if(state.fingers) out.push(state.fingers[0]);
+  }
+  if(mounts.length) out.push('Parvatas: ' + mounts.map(({m,v}) => `${m.n} ${v==='up'?'raised':v==='hi'?'prominent':'flat'}, ${m[v]}`).join('; ') + '.');
+  if(signs.length) out.push('Śubha lakṣaṇas seen: ' + signs.map(s => `${s.n.split(' (')[0]} (${s.m})`).join('; ') + '.');
+  return out;
+}
+function renderSynth(){
+  const s = synthesis();
+  $('synth').innerHTML = s.length ? s.map(p=>`<p>${esc(p)}</p>`).join('') : '<p style="opacity:.75">Your reading appears here once a palm is traced. The parvata and lakṣaṇa marks above are added as you set them.</p>';
+}
+document.addEventListener('change', e => { if(e.target.closest('#mounts,#signs') || e.target.id==='hand') renderSynth(); });
+
+/* ---------- main flow ---------- */
+async function analyse(crop){
+  const eng = await getEngine();
+  setStatus('Tracing the rekhās…');
+  await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));
+  const mask = await segment(eng, crop.canvas);
+  drawView(crop, mask);
+  const R = measure(mask, crop);
+  state.lines = { ayu: readAyu(R.heart, R.F), matru: readMatru(R.head, R.F), pitru: readPitru(R.life, R.F), close: R.close };
+  state.fingers = readFingers(fingerFacts(crop.pts)); state.hasReading = true;
+  renderLines(); renderSynth();
+  const n = [R.heart,R.head,R.life].filter(Boolean).length;
+  setStatus(n===3 ? 'All three rekhās traced. Check the overlay against your palm, and use Flip if the hand came out mirrored the wrong way.'
+    : `${n} of 3 rekhās traced. For a clearer result, retake the photo flat-on, with soft daylight and the palm filling the frame.`);
+  $('flipBtn').hidden = false;
+}
+async function run(img){
+  try{
+    const eng = await getEngine();
+    setStatus('Finding your hand…');
+    const src = toCanvas(img, 1600);
+    let lm = null;
+    if(eng.landmarker){ const res = eng.landmarker.detect(src); if(res.landmarks && res.landmarks.length) lm = res.landmarks[0]; }
+    state.crop = cropHand(src, lm);
+    await analyse(state.crop);
+  } catch(e){ console.error(e); setStatus(`<b>Something went wrong:</b> ${esc(e.message||e)}. Try another photo or reload the page.`); }
+}
+function loadImage(url){ return new Promise((res,rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('That image could not be opened')); i.src = url; }); }
+$('file').addEventListener('change', async e => { const f = e.target.files[0]; if(!f) return; const url = URL.createObjectURL(f);
+  try{ await run(await loadImage(url)); } catch(err){ setStatus(esc(err.message)); } });
+$('sampleBtn').addEventListener('click', async () => { try{ await run(await loadImage('sample.jpg')); } catch(err){ setStatus(esc(err.message)); } });
+$('flipBtn').addEventListener('click', async () => { if(!state.crop) return; state.crop = mirrorCrop(state.crop);
+  try{ await analyse(state.crop); } catch(e){ setStatus(esc(e.message||e)); } });
+$('copyBtn').addEventListener('click', async () => {
+  const L = state.lines, parts = ['Hasta Sāmudrika reading'];
+  if(L){ parts.push('', 'Āyu rekhā (heart line)', ...L.ayu.facts.map(f=>`- ${f[0]}: ${f[1]}`), ...L.ayu.text,
+    '', 'Mātṛ rekhā (head line)', ...L.matru.facts.map(f=>`- ${f[0]}: ${f[1]}`), ...L.matru.text,
+    '', 'Pitṛ rekhā (life line)', ...L.pitru.facts.map(f=>`- ${f[0]}: ${f[1]}`), ...L.pitru.text);
+    if(state.fingers) parts.push('', 'Aṅguli (fingers)', ...state.fingers); }
+  parts.push('', 'Summary', ...synthesis());
+  const notes = $('notes').value.trim(); if(notes) parts.push('', "Reader's notes", notes);
+  const txt = parts.join('\n');
+  try{ await navigator.clipboard.writeText(txt); $('copyMsg').textContent = 'Copied.'; $('copyFallback').hidden = true; }
+  catch(_){ const t = $('copyFallback'); t.hidden = false; t.value = txt; t.focus(); t.select(); $('copyMsg').textContent = 'Copying is blocked here, so the text is selected below. Copy it from there.'; }
+});
+}
+</script>
+</body>
+</html>
