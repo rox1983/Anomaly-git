@@ -141,14 +141,16 @@ select{font:16px Hind,sans-serif;min-height:44px;border-radius:10px;border:1.5px
 .seg label{padding:0 11px;min-height:40px;display:flex;align-items:center;font-size:14px;cursor:pointer}
 .seg input:checked+label{background:var(--ink);color:var(--bg)}
 .seg input:focus-visible+label{outline:3px solid var(--haldi)}
-.signs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.signs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin-top:14px}
 .sign{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer}
 .sign input{width:22px;height:22px;margin-top:3px;accent-color:var(--sindoor);flex:none}
 .sign b{display:block}.sign b .dev{margin-right:6px}
 .sign small{display:block;color:var(--soft);font-size:13px;line-height:1.4}
+.glyph{width:64px;height:64px;flex:none;border-radius:12px;background:light-dark(#f7e9df,#33222a);color:var(--sindoor);fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.sign .where{margin-top:3px;color:var(--ink);opacity:.8}
 .sign:has(input:checked){border-color:var(--sindoor);background:light-dark(#fff3ef,#2c1712)}
 @media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:520px){.signs{grid-template-columns:minmax(0,1fr)}.mount{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.mount{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band"><div class="wrap two">
   <div>
@@ -158,7 +160,7 @@ select{font:16px Hind,sans-serif;min-height:44px;border-radius:10px;border:1.5px
   </div>
   <div>
     <h2>Śubha lakṣaṇas</h2>
-    <p class="muted small" style="max-width:36em">Auspicious signs named in the Sāmudrika texts. Tick any you can see clearly, on the palm, the fingertips or the thumb joint.</p>
+    <p class="muted small" style="max-width:36em">Auspicious signs named in the Sāmudrika texts. Tick any you can see clearly, on the palm, the fingertips or the thumb joint. The drawings show each traditional shape. On a real hand a sign is made of small lines and is rarely this neat, so look for the overall outline.</p>
     <div class="signs" id="signs"></div>
   </div>
 </div></section>
@@ -215,23 +217,35 @@ const MOUNTS = [
   {k:'ketu', dev:'केतु', n:'Ketu', loc:'Just above the wrist, centre', up:'detachment, insight and inherited merit', hi:'otherworldliness and a cut-off quality', lo:'worldly focus'}
 ];
 const SIGNS = [
-  {k:'matsya', dev:'मत्स्य', n:'Matsya (fish)', m:'prosperity and piety, often growing later in life'},
-  {k:'shankha', dev:'शंख', n:'Śaṅkha (conch)', m:'learning, renown and wealth'},
-  {k:'chakra', dev:'चक्र', n:'Chakra (wheel)', m:'authority, a royal sign, success in rule or office'},
-  {k:'padma', dev:'पद्म', n:'Padma (lotus)', m:'Lakṣmī’s grace, prosperity and refinement'},
-  {k:'trishula', dev:'त्रिशूल', n:'Triśūla (trident)', m:'spiritual strength and success, honour when on Guru'},
-  {k:'dhvaja', dev:'ध्वज', n:'Dhvaja (flag)', m:'victory and renown'},
-  {k:'kalasha', dev:'कलश', n:'Kalaśa (pot)', m:'piety, generosity and religious works'},
-  {k:'svastika', dev:'स्वस्तिक', n:'Svastika', m:'auspiciousness and good fortune'},
-  {k:'yava', dev:'यव', n:'Yava (barley grain)', m:'on the thumb joint: comfort, wealth and learning'},
-  {k:'vajra', dev:'वज्र', n:'Vajra (thunderbolt)', m:'wealth and strength'},
-  {k:'chhatra', dev:'छत्र', n:'Chhatra (umbrella)', m:'high standing, protection of others'},
-  {k:'ankusha', dev:'अंकुश', n:'Aṅkuśa (goad)', m:'command over people and circumstance'}
+  {k:'matsya', dev:'मत्स्य', n:'Matsya (fish)', m:'prosperity and piety, often growing later in life', w:'Near the wrist, or at the base of the Pitṛ or Bhāgya line',
+   g:'<path d="M10 32 Q28 14 46 32 Q28 50 10 32 Z"/><path d="M46 32 L57 22 L55 32 L57 42 Z"/><circle cx="19" cy="30" r="1.6" fill="currentColor"/>'},
+  {k:'shankha', dev:'शंख', n:'Śaṅkha (conch)', m:'learning, renown and wealth', w:'On a fingertip as a spiral, or on a parvata',
+   g:'<path d="M12 54 Q18 32 32 20 Q46 8 54 20 Q58 32 44 40 Q30 48 12 54 Z"/><path d="M42 18 Q51 21 47 29 Q43 34 37 30"/><path d="M22 44 Q30 38 36 32"/>'},
+  {k:'chakra', dev:'चक्र', n:'Chakra (wheel)', m:'authority, a royal sign, success in rule or office', w:'On a fingertip as a closed whorl, or on the palm',
+   g:'<circle cx="32" cy="32" r="20"/><circle cx="32" cy="32" r="12"/><circle cx="32" cy="32" r="4.5"/>'},
+  {k:'padma', dev:'पद्म', n:'Padma (lotus)', m:'Lakṣmī’s grace, prosperity and refinement', w:'Most often on Guru or Sūrya, or the centre of the palm',
+   g:'<path d="M32 12 Q42 28 32 46 Q22 28 32 12 Z"/><path d="M30 46 Q14 40 12 24 Q24 26 30 38"/><path d="M34 46 Q50 40 52 24 Q40 26 34 38"/><path d="M18 52 H46"/>'},
+  {k:'trishula', dev:'त्रिशूल', n:'Triśūla (trident)', m:'spiritual strength and success, honour when on Guru', w:'On Guru, at the end of a line, or under Śani',
+   g:'<path d="M32 56 V12"/><path d="M32 12 L28 20 M32 12 L36 20"/><path d="M18 18 Q18 34 32 36 Q46 34 46 18"/>'},
+  {k:'dhvaja', dev:'ध्वज', n:'Dhvaja (flag)', m:'victory and renown', w:'On a parvata, often Guru or Sūrya',
+   g:'<path d="M22 56 V10"/><path d="M22 12 L48 19 L22 28 Z"/>'},
+  {k:'kalasha', dev:'कलश', n:'Kalaśa (pot)', m:'piety, generosity and religious works', w:'Centre of the palm or on Guru',
+   g:'<path d="M20 22 H44"/><path d="M26 22 Q27 27 22 30 Q10 38 16 47 Q22 55 32 55 Q42 55 48 47 Q54 38 42 30 Q37 27 38 22"/><path d="M32 22 Q25 13 32 7 Q39 13 32 22"/><path d="M28 20 L17 14 M36 20 L47 14"/>'},
+  {k:'svastika', dev:'स्वस्तिक', n:'Svastika', m:'auspiciousness and good fortune', w:'On a parvata or the centre of the palm',
+   g:'<path d="M32 12 V52 M12 32 H52 M32 12 H46 M52 32 V46 M32 52 H18 M12 32 V18"/><circle cx="22" cy="22" r="1.8" fill="currentColor"/><circle cx="42" cy="22" r="1.8" fill="currentColor"/><circle cx="22" cy="42" r="1.8" fill="currentColor"/><circle cx="42" cy="42" r="1.8" fill="currentColor"/>'},
+  {k:'yava', dev:'यव', n:'Yava (barley grain)', m:'comfort, wealth and learning', w:'In the crease of the thumb’s middle joint',
+   g:'<path d="M8 34 Q32 28 56 34" stroke-dasharray="3 4"/><path d="M18 33 Q32 20 46 31 Q32 42 18 33 Z"/>'},
+  {k:'vajra', dev:'वज्र', n:'Vajra (thunderbolt)', m:'wealth and strength', w:'On a parvata, often Guru, Śukra or Maṅgala',
+   g:'<path d="M32 26 V38"/><path d="M32 26 L22 14 M32 26 L32 10 M32 26 L42 14"/><path d="M32 38 L22 50 M32 38 L32 54 M32 38 L42 50"/><circle cx="32" cy="32" r="4"/>'},
+  {k:'chhatra', dev:'छत्र', n:'Chhatra (umbrella)', m:'high standing, protection of others', w:'Over Guru, or above the Bhāgya line',
+   g:'<path d="M10 30 Q32 6 54 30 Z"/><path d="M32 30 V50 Q32 56 26 54"/>'},
+  {k:'ankusha', dev:'अंकुश', n:'Aṅkuśa (goad)', m:'command over people and circumstance', w:'On Guru or Śani, or at the end of a line',
+   g:'<path d="M26 56 L38 12"/><path d="M38 12 L42 6"/><path d="M36 20 Q24 18 22 28 Q22 34 28 34"/>'}
 ];
 $('mounts').innerHTML = MOUNTS.map(m => `<div class="mount"><div class="nm"><span class="dev">${m.dev}</span>${m.n}</div>
   <div class="seg" role="radiogroup" aria-label="${m.n} parvata">${[['','Not marked'],['lo','Flat'],['up','Raised'],['hi','Prominent']].map(([v,l],i)=>`<input type="radio" name="m-${m.k}" id="m-${m.k}-${i}" value="${v}" ${i===0?'checked':''}><label for="m-${m.k}-${i}">${l}</label>`).join('')}</div>
   <div class="loc">${m.loc}</div></div>`).join('');
-$('signs').innerHTML = SIGNS.map(s => `<label class="sign"><input type="checkbox" value="${s.k}"><span><b><span class="dev">${s.dev}</span>${s.n}</b><small>${s.m}</small></span></label>`).join('');
+$('signs').innerHTML = SIGNS.map(s => `<label class="sign"><input type="checkbox" value="${s.k}"><svg class="glyph" viewBox="0 0 64 64" aria-hidden="true">${s.g}</svg><span><b><span class="dev">${s.dev}</span>${s.n}</b><small>${s.m}</small><small class="where">Look: ${s.w}</small></span></label>`).join('');
 
 /* ---------- loading with progress ---------- */
 const FILES = { onnx:'models/palm_lines_fp16.onnx', task:'models/hand_landmarker.task', ortWasm:'lib/ort-wasm-simd-threaded.wasm' };
