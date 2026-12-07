@@ -65,6 +65,17 @@ select{font:16px Hind,sans-serif;min-height:44px;border-radius:10px;border:1.5px
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:14px}
 .legend b{display:inline-block;width:18px;height:5px;border-radius:3px;vertical-align:middle;margin-right:6px}
 .mlegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-top:6px;color:var(--soft)}
+.chart.editing canvas{touch-action:none;cursor:crosshair;box-shadow:0 0 0 3px var(--gold)}
+.editbar{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.tools{display:flex;flex-wrap:wrap;gap:6px}
+.tools input{position:absolute;opacity:0;width:1px;height:1px}
+.tools label{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px;border:1.5px solid var(--line);border-radius:999px;cursor:pointer;font-weight:600;font-size:15px}
+.tools label b{width:14px;height:14px;border-radius:50%}
+.tools b.eraser{background:repeating-linear-gradient(45deg,#bbb 0 3px,#fff 3px 6px);box-shadow:0 0 0 1px #999}
+.tools input:checked+label{border-color:var(--lac);background:#5a1222;color:#f6dca0}
+.tools input:focus-visible+label{outline:3px solid var(--gold)}
+.editactions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.lacband .chart .editactions button:not(.primary){color:#3a0f1a;border-color:var(--gold);background:#fffaf0}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band lacband"><div class="wrap hero">
@@ -76,6 +87,7 @@ select{font:16px Hind,sans-serif;min-height:44px;border-radius:10px;border:1.5px
       <label class="btn primary" for="file">Choose or take a photo<input id="file" type="file" accept="image/*"></label>
       <button id="sampleBtn" type="button">Try a sample palm</button>
       <button id="flipBtn" type="button" hidden>Flip left–right</button>
+      <button id="editBtn" type="button" hidden>Correct the lines</button>
     </div>
     <div class="handpick">
       <label for="hand">This is the</label>
@@ -110,6 +122,20 @@ select{font:16px Hind,sans-serif;min-height:44px;border-radius:10px;border:1.5px
       </g>
     </svg>
     <canvas id="view" hidden></canvas>
+    <div id="editBar" class="editbar" hidden>
+      <div class="tools" role="radiogroup" aria-label="Drawing tool">
+        <input type="radio" name="tool" id="t1" value="1" checked><label for="t1"><b style="background:var(--ayu)"></b>Āyu</label>
+        <input type="radio" name="tool" id="t2" value="2"><label for="t2"><b style="background:var(--matru)"></b>Mātṛ</label>
+        <input type="radio" name="tool" id="t3" value="3"><label for="t3"><b style="background:var(--pitru)"></b>Pitṛ</label>
+        <input type="radio" name="tool" id="t0" value="0"><label for="t0"><b class="eraser"></b>Erase</label>
+      </div>
+      <div class="editactions">
+        <button id="undoBtn" type="button">Undo</button>
+        <button id="resetBtn" type="button">Back to model</button>
+        <button id="doneBtn" type="button" class="primary">Done</button>
+      </div>
+      <p class="small muted" style="margin:6px 0 0">Pick a line, then trace it with your finger. Your first stroke for a line replaces the model’s tracing, and later strokes add to it. Use Erase to remove stray marks. The reading updates as you draw.</p>
+    </div>
     <div class="legend">
       <span><b style="background:var(--ayu)"></b>Āyu rekhā (heart line)</span>
       <span><b style="background:var(--matru)"></b>Mātṛ rekhā (head line)</span>
@@ -187,6 +213,15 @@ select{font:16px Hind,sans-serif;min-height:44px;border-radius:10px;border:1.5px
 #synth p:first-child{font-family:Eczar,serif;font-size:20px;color:#f3d58e}
 #synth{font-size:17px;max-width:46em;margin:16px 0}
 #synth p{margin:0 0 12px}
+.savebox{margin-top:22px;padding-top:18px;border-top:1px solid rgba(231,192,106,.35)}
+.savebox .controls{margin-top:6px}
+#person{font:16px Hind,sans-serif;min-height:46px;border-radius:999px;border:1.5px solid var(--gold);padding:0 16px;background:#fbf5e9;color:#3a0f1a;flex:1 1 220px;max-width:340px}
+.reading button:disabled{opacity:.5;cursor:not-allowed}
+.htype{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+.htype div{border:1px solid var(--line);border-radius:6px;padding:8px 10px;text-align:center}
+.htype b{display:block;font-family:Eczar,serif;font-size:20px}
+.htype span{font-size:13px;color:var(--soft)}
+.tsel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 10px;font-size:14px}
 .reading textarea{width:100%;min-height:110px;font:16px/1.5 Hind,sans-serif;border-radius:6px;border:1.5px solid var(--gold);padding:12px;background:#fbf5e9;color:#3a0f1a}
 
 .credit{font-size:14px;color:var(--soft);max-width:62em}
@@ -204,6 +239,41 @@ select{font:16px Hind,sans-serif;min-height:44px;border-radius:10px;border:1.5px
     <span id="copyMsg" class="small" style="opacity:.85" aria-live="polite"></span>
   </div>
   <textarea id="copyFallback" hidden readonly style="margin-top:10px"></textarea>
+  <div class="savebox">
+    <label for="person" class="small" style="opacity:.85">Save to a person’s record</label>
+    <div class="controls">
+      <input id="person" list="people" autocomplete="off" placeholder="Whose hand is this?">
+      <datalist id="people"></datalist>
+      <button class="primary" id="saveBtn" type="button" disabled>Save reading</button>
+      <span id="saveMsg" class="small" style="opacity:.85" aria-live="polite"></span>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.saved .person{border:1.5px solid var(--gold);border-radius:6px;background:light-dark(#fffaf0,#211017);margin-top:14px}
+.saved summary{cursor:pointer;padding:14px 16px;font-family:Eczar,serif;font-size:20px;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.saved summary::-webkit-details-marker{display:none}
+.saved summary small{font:500 14px Hind,sans-serif;color:var(--soft)}
+.entries{display:grid;gap:10px;padding:0 16px 16px}
+.entry{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;border-top:1px dashed var(--line);padding-top:10px}
+.entry img{width:72px;height:72px;object-fit:cover;border-radius:50%;box-shadow:0 0 0 2px var(--gold)}
+.entry .meta{font-size:14px;color:var(--soft)}
+.entry .gist{font-size:15px;margin:2px 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.entry .acts{display:flex;flex-wrap:wrap;gap:8px}
+.entry button{min-height:40px;font-size:14px;padding:0 14px}
+.backup{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.backup input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+</style>
+<section class="band saved"><div class="wrap">
+  <span class="kicker">सञ्चय</span><h2>Saved readings</h2><div class="orn" aria-hidden="true"></div>
+  <p class="muted small" style="max-width:44em">Readings are kept on this device only, grouped by person, so you can come back to them and see how a hand changes over time. Opening a saved reading doesn’t need the models. Export a backup now and then, because clearing the browser’s data removes them.</p>
+  <div id="savedList"><p class="empty">No saved readings yet.</p></div>
+  <div class="backup">
+    <button id="exportBtn" type="button">Export backup</button>
+    <label class="btn" for="importFile">Import backup<input id="importFile" type="file" accept="application/json,.json"></label>
+    <span id="backupMsg" class="small muted" aria-live="polite"></span>
+  </div>
 </div></section>
 
 <section class="band lacband" style="padding-block:40px"><div class="wrap credit">
@@ -484,6 +554,33 @@ function readFingers(f){
   return t;
 }
 
+/* ---------- hand type and thumb ---------- */
+const TATTVA = {
+  prithvi:{dev:'पृथ्वी हस्त', n:'Pṛthvī (earth) hand', d:'square palm, shorter fingers', t:'Practical, steady and hard-working. Rooted in family and routine, loyal and dependable, slow to change course but hard to shake once committed.'},
+  vayu:{dev:'वायु हस्त', n:'Vāyu (air) hand', d:'square palm, long fingers', t:'Thoughtful and communicative. A curious, analytical mind that loves ideas, conversation and learning, sometimes restless or living in the head.'},
+  agni:{dev:'अग्नि हस्त', n:'Agni (fire) hand', d:'long palm, shorter fingers', t:'Energetic and enterprising. Quick to act, enthusiastic and able to lead, warm and generous, with a tendency to impatience.'},
+  jala:{dev:'जल हस्त', n:'Jala (water) hand', d:'long palm, long fingers', t:'Sensitive and intuitive. Drawn to art, music and the inner life, deeply feeling and receptive to others, sometimes too easily affected.'}
+};
+function handMetrics(P){
+  if(!P) return null;
+  const len = ids => ids.slice(1).reduce((s,id,i)=>s+dist(P[ids[i]],P[id]),0);
+  const palmL = dist(P[0],P[9]), palmW = dist(P[5],P[17])*1.18;
+  return { shape: palmL/palmW, fing: len([9,10,11,12])/palmL, thumbR: len([2,3,4])/len([5,6,7,8]), will: dist(P[3],P[4])/dist(P[2],P[3]) };
+}
+function autoTattva(h){ const longPalm = h.shape > 1.30, longFing = h.fing > 0.86;
+  return longPalm ? (longFing ? 'jala' : 'agni') : (longFing ? 'vayu' : 'prithvi'); }
+function readThumb(h){
+  const t = [];
+  if(h.thumbR >= 0.78) t.push('A long aṅguṣṭha. Sāmudrika texts prize a well-formed long thumb as a sign of strong will, self-command and wisdom, and of a nature others follow.');
+  else if(h.thumbR >= 0.66) t.push('An aṅguṣṭha of balanced length: will and feeling work together, firm when needed and open to counsel.');
+  else t.push('A shorter aṅguṣṭha. Tradition reads a nature guided more by feeling and circumstance than by fixed will: adaptable, generous and easily moved.');
+  if(h.will > 0.90) t.push('The nail phalanx (icchā, will) is long relative to the lower one (buddhi, reasoning). This reads as decisive and determined, sometimes headstrong.');
+  else if(h.will < 0.74) t.push('The lower phalanx (buddhi, reasoning) clearly outweighs the nail phalanx (icchā, will). This reads as someone who thinks before acting and persuades rather than commands.');
+  else t.push('Its two phalanges, icchā (will) and buddhi (reasoning), are well balanced, so plans are both thought through and carried out.');
+  t.push('The yava, if present, lies in the crease between these two phalanges.');
+  return t;
+}
+
 /* ---------- rendering ---------- */
 function drawView(crop, mask){
   const cw = crop.canvas.width, ch = crop.canvas.height, k = Math.min(1, 900/Math.max(cw,ch));
@@ -518,8 +615,22 @@ function renderLines(){
     card(3,'पितृ रेखा','Pitṛ rekhā','Gotra / Jīvan rekhā · life line','var(--pitru)',L.pitru);
   const f = state.fingers;
   $('fingers').innerHTML = (L.close ? `<p class="note"><b>Note:</b> the Āyu and Mātṛ rekhās run unusually close together, and may even be a single line across the palm. Tradition reads that as a strong, single-minded nature in which feeling and thought act as one. Check it by eye.</p>` : '') +
-    (f ? `<div class="card" style="--c:var(--haldi);margin-top:18px"><div class="dev">अङ्गुलि</div><h3>Aṅguli, the fingers</h3><div class="west">Measured from the knuckle landmarks. Spread fingers or an angled photo can skew this.</div><div style="height:10px"></div>${f.map(p=>`<p>${esc(p)}</p>`).join('')}</div>` : '');
+    (f ? `<div class="card" style="--c:var(--haldi);margin-top:18px"><div class="dev">अङ्गुलि</div><h3>Aṅguli, the fingers</h3><div class="west">Measured from the knuckle landmarks. Spread fingers or an angled photo can skew this.</div><div style="height:10px"></div>${f.map(p=>`<p>${esc(p)}</p>`).join('')}</div>` : '') + handTypeCard();
 }
+function currentTattva(){ const h = state.hand; if(!h) return null; return state.tattvaOverride || autoTattva(h); }
+function handTypeCard(){
+  const h = state.hand; if(!h) return '';
+  const auto = autoTattva(h), k = currentTattva(), T = TATTVA[k];
+  const opts = Object.entries(TATTVA).map(([key,v]) => `<option value="${key}" ${state.tattvaOverride===key?'selected':''}>${v.n}</option>`).join('');
+  return `<div class="card" style="--c:var(--lac);margin-top:18px"><div class="dev">हस्त प्रकृति</div><h3>Hasta prakṛti: hand type and thumb</h3>
+    <div class="west">Estimated from palm and finger proportions. A photo flattens the hand, so check by eye and change the type if needed.</div>
+    <div class="htype"><div><b>${h.shape.toFixed(2)}</b><span>palm length ÷ width (over 1.30 is long)</span></div><div><b>${h.fing.toFixed(2)}</b><span>middle finger ÷ palm (over 0.86 is long)</span></div><div><b>${h.thumbR.toFixed(2)}</b><span>thumb ÷ index finger (0.66–0.78 is balanced)</span></div></div>
+    <div class="tsel"><label for="tattvaSel">Hand type</label><select id="tattvaSel"><option value="" ${state.tattvaOverride?'':'selected'}>Estimated: ${TATTVA[auto].n}</option>${opts}</select></div>
+    <p><b class="dev" style="font-size:19px">${T.dev}</b> · ${esc(T.d)}. ${esc(T.t)}</p>
+    <h3 style="font-size:18px;margin:14px 0 6px">Aṅguṣṭha, the thumb</h3>
+    ${readThumb(h).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`;
+}
+document.addEventListener('change', e => { if(e.target.id==='tattvaSel'){ state.tattvaOverride = e.target.value || null; renderLines(); renderSynth(); } });
 function gather(){
   const mounts = MOUNTS.map(m => ({ m, v: (document.querySelector(`input[name="m-${m.k}"]:checked`)||{}).value || '' })).filter(x=>x.v);
   const signs = [...document.querySelectorAll('#signs input:checked')].map(i => SIGNS.find(s=>s.k===i.value));
@@ -531,6 +642,7 @@ function synthesis(){
     const L = state.lines;
     out.push(`Reading of the ${$('hand').value} hand.`, `Āyu rekhā: ${L.ayu.text[0]}`, `Mātṛ rekhā: ${L.matru.text[0]}`, `Pitṛ rekhā: ${L.pitru.text[0]}`);
     if(state.fingers) out.push(state.fingers[0]);
+    const tk = currentTattva(); if(tk) out.push(`Hand type: ${TATTVA[tk].n} (${TATTVA[tk].d}). ${TATTVA[tk].t}`);
   }
   if(mounts.length) out.push('Parvatas: ' + mounts.map(({m,v}) => `${m.n} ${v==='up'?'raised':v==='hi'?'prominent':'flat'}, ${m[v]}`).join('; ') + '.');
   if(signs.length) out.push('Śubha lakṣaṇas seen: ' + signs.map(s => `${s.n.split(' (')[0]} (${s.m})`).join('; ') + '.');
@@ -543,20 +655,28 @@ function renderSynth(){
 document.addEventListener('change', e => { if(e.target.closest('#mounts,#signs') || e.target.id==='hand') renderSynth(); });
 
 /* ---------- main flow ---------- */
+function recompute(){
+  const crop = state.crop, mask = state.mask;
+  drawView(crop, mask);
+  const R = measure(mask, crop);
+  state.lines = { ayu: readAyu(R.heart, R.F), matru: readMatru(R.head, R.F), pitru: readPitru(R.life, R.F), close: R.close };
+  state.fingers = readFingers(fingerFacts(crop.pts)); state.hand = handMetrics(crop.pts); state.hasReading = true;
+  if(state.modelMask){ let d = false; for(let i=0;i<S*S;i++) if(mask[i]!==state.modelMask[i]){ d = true; break; } state.edited = !!state.editedBase || d; }
+  if(state.edited) $('viewNote').textContent += ' The lines have been corrected by hand.';
+  renderLines(); renderSynth();
+  $('flipBtn').hidden = false; $('editBtn').hidden = false; $('saveBtn').disabled = false;
+  return R;
+}
 async function analyse(crop){
   const eng = await getEngine();
   setStatus('Tracing the rekhās…');
   await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));
-  const mask = await segment(eng, crop.canvas);
-  drawView(crop, mask);
-  const R = measure(mask, crop);
-  state.lines = { ayu: readAyu(R.heart, R.F), matru: readMatru(R.head, R.F), pitru: readPitru(R.life, R.F), close: R.close };
-  state.fingers = readFingers(fingerFacts(crop.pts)); state.hasReading = true;
-  renderLines(); renderSynth();
+  state.mask = await segment(eng, crop.canvas); state.modelMask = state.mask.slice();
+  state.undo = []; state.replaced = {}; state.edited = false; state.editedBase = false; state.tattvaOverride = null;
+  const R = recompute();
   const n = [R.heart,R.head,R.life].filter(Boolean).length;
-  setStatus(n===3 ? 'All three rekhās traced. Check the overlay against your palm, and use Flip if the hand came out mirrored the wrong way.'
-    : `${n} of 3 rekhās traced. For a clearer result, retake the photo flat-on, with soft daylight and the palm filling the frame.`);
-  $('flipBtn').hidden = false;
+  setStatus(n===3 ? 'All three rekhās traced. Check the overlay against your palm. Use Flip if the hand came out mirrored, or Correct the lines to fix the tracing.'
+    : `${n} of 3 rekhās traced. Use Correct the lines to draw in any that are missing, or retake the photo flat-on in soft daylight.`);
 }
 async function run(img){
   try{
@@ -566,21 +686,140 @@ async function run(img){
     let lm = null;
     if(eng.landmarker){ const res = eng.landmarker.detect(src); if(res.landmarks && res.landmarks.length) lm = res.landmarks[0]; }
     state.crop = cropHand(src, lm);
+    setEditing(false);
     await analyse(state.crop);
   } catch(e){ console.error(e); setStatus(`<b>Something went wrong:</b> ${esc(e.message||e)}. Try another photo or reload the page.`); }
 }
 function loadImage(url){ return new Promise((res,rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('That image could not be opened')); i.src = url; }); }
 $('file').addEventListener('change', async e => { const f = e.target.files[0]; if(!f) return; const url = URL.createObjectURL(f);
-  try{ await run(await loadImage(url)); } catch(err){ setStatus(esc(err.message)); } });
+  try{ await run(await loadImage(url)); } catch(err){ setStatus(esc(err.message)); } e.target.value = ''; });
 $('sampleBtn').addEventListener('click', async () => { try{ await run(await loadImage('sample.jpg')); } catch(err){ setStatus(esc(err.message)); } });
-$('flipBtn').addEventListener('click', async () => { if(!state.crop) return; state.crop = mirrorCrop(state.crop);
+$('flipBtn').addEventListener('click', async () => { if(!state.crop) return; state.crop = mirrorCrop(state.crop); setEditing(false);
   try{ await analyse(state.crop); } catch(e){ setStatus(esc(e.message||e)); } });
+
+/* ---------- correcting the lines by hand ---------- */
+function setEditing(on){
+  state.editing = on; $('editBar').hidden = !on; $('chart').classList.toggle('editing', on);
+  $('editBtn').textContent = on ? 'Finish correcting' : 'Correct the lines';
+  if(on) $('chart').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+$('editBtn').addEventListener('click', () => setEditing(!state.editing));
+$('doneBtn').addEventListener('click', () => { setEditing(false); setStatus('Corrections applied. The reading below uses your tracing.'); });
+function stamp(mx, my, tool){
+  const r = tool ? 3 : 9, m = state.mask;
+  for(let y=Math.max(0,Math.floor(my-r)); y<=Math.min(S-1,Math.ceil(my+r)); y++)
+    for(let x=Math.max(0,Math.floor(mx-r)); x<=Math.min(S-1,Math.ceil(mx+r)); x++)
+      if((x-mx)**2+(y-my)**2 <= r*r){ const i = y*S+x; if(tool) m[i] = tool; else m[i] = 0; }
+}
+let pen = null, drawQueued = false;
+function toMask(e){ const v = $('view'), rc = v.getBoundingClientRect(); return [(e.clientX-rc.left)/rc.width*S, (e.clientY-rc.top)/rc.height*S]; }
+function queueDraw(){ if(drawQueued) return; drawQueued = true; requestAnimationFrame(() => { drawQueued = false; drawView(state.crop, state.mask); }); }
+$('view').addEventListener('pointerdown', e => {
+  if(!state.editing || !state.mask) return;
+  e.preventDefault(); $('view').setPointerCapture(e.pointerId);
+  const tool = +document.querySelector('input[name="tool"]:checked').value;
+  state.undo.push(state.mask.slice()); if(state.undo.length > 30) state.undo.shift();
+  if(tool && !state.replaced[tool]){ for(let i=0;i<S*S;i++) if(state.mask[i]===tool) state.mask[i]=0; state.replaced[tool] = true; }
+  const p = toMask(e); pen = { tool, last:p }; stamp(p[0], p[1], tool); queueDraw();
+});
+$('view').addEventListener('pointermove', e => {
+  if(!pen) return; e.preventDefault();
+  const p = toMask(e), d = Math.hypot(p[0]-pen.last[0], p[1]-pen.last[1]), n = Math.max(1, Math.ceil(d/1.5));
+  for(let i=1;i<=n;i++){ const q = lerp(pen.last, p, i/n); stamp(q[0], q[1], pen.tool); }
+  pen.last = p; queueDraw();
+});
+function penUp(){ if(!pen) return; pen = null; state.edited = true; recompute(); }
+$('view').addEventListener('pointerup', penUp); $('view').addEventListener('pointercancel', penUp);
+$('undoBtn').addEventListener('click', () => { if(!state.undo.length) return; state.mask = state.undo.pop(); state.edited = true; recompute(); });
+$('resetBtn').addEventListener('click', () => { if(!state.modelMask) return; state.undo.push(state.mask.slice()); state.mask = state.modelMask.slice(); state.replaced = {}; recompute(); });
+
+/* ---------- saved readings (IndexedDB, this device only) ---------- */
+let dbp = null;
+function db(){ return dbp || (dbp = new Promise((res,rej) => { const r = indexedDB.open('samudrika', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('readings', { keyPath:'id', autoIncrement:true });
+  r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); }
+async function store(mode, fn){ const d = await db(); return new Promise((res,rej) => { const t = d.transaction('readings', mode); const r = fn(t.objectStore('readings')); t.oncomplete = () => res(r ? r.result : undefined); t.onerror = () => rej(t.error); }); }
+function mountState(){ const o = {}; for(const m of MOUNTS){ const v = (document.querySelector(`input[name="m-${m.k}"]:checked`)||{}).value; if(v) o[m.k] = v; } return o; }
+function setMountState(o){ for(const m of MOUNTS){ const v = (o && o[m.k]) || ''; const el = document.querySelector(`input[name="m-${m.k}"][value="${v}"]`); if(el) el.checked = true; } }
+function setSigns(list){ for(const i of document.querySelectorAll('#signs input')) i.checked = !!(list && list.includes(i.value)); }
+function scaledCrop(maxSide){
+  const c = state.crop.canvas, k = Math.min(1, maxSide/Math.max(c.width, c.height)), o = document.createElement('canvas');
+  o.width = Math.round(c.width*k); o.height = Math.round(c.height*k); o.getContext('2d').drawImage(c, 0, 0, o.width, o.height);
+  return { url: o.toDataURL('image/jpeg', 0.85), pts: state.crop.pts ? state.crop.pts.map(p => mul(p, k)) : null };
+}
+function thumbOf(){ const v = $('view'), k = 160/Math.max(v.width, v.height), t = document.createElement('canvas');
+  t.width = Math.round(v.width*k); t.height = Math.round(v.height*k); t.getContext('2d').drawImage(v, 0, 0, t.width, t.height); return t.toDataURL('image/jpeg', 0.8); }
+$('person').addEventListener('input', () => { $('saveMsg').textContent = ''; });
+$('saveBtn').addEventListener('click', async () => {
+  const person = $('person').value.trim();
+  if(!person){ $('saveMsg').textContent = 'Enter a name first.'; $('person').focus(); return; }
+  if(!state.hasReading) return;
+  try{
+    const sc = scaledCrop(1100);
+    const rec = { person, hand: $('hand').value, date: Date.now(), thumb: thumbOf(), crop: sc.url, pts: sc.pts, flipped: !!state.crop.flipped,
+      mask: state.mask.slice(), edited: !!state.edited, mounts: mountState(), signs: [...document.querySelectorAll('#signs input:checked')].map(i=>i.value),
+      notes: $('notes').value, tattva: state.tattvaOverride || null, gist: state.lines.ayu.text[0] || '' };
+    await store('readwrite', st => st.add(rec));
+    try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(_){}
+    $('saveMsg').textContent = `Saved to ${person}’s record.`; renderSaved();
+  } catch(e){ console.error(e); $('saveMsg').textContent = 'Couldn’t save on this device: ' + (e.message || e); }
+});
+const fmtDate = ms => new Date(ms).toLocaleDateString(undefined, { day:'numeric', month:'short', year:'numeric' });
+async function renderSaved(){
+  let all = [];
+  try{ all = await store('readonly', st => st.getAll()); } catch(e){ $('savedList').innerHTML = '<p class="empty">Saving isn’t available in this browser.</p>'; return; }
+  const by = new Map(); for(const r of all.sort((a,b)=>b.date-a.date)){ if(!by.has(r.person)) by.set(r.person, []); by.get(r.person).push(r); }
+  $('people').innerHTML = [...by.keys()].map(n => `<option value="${esc(n)}">`).join('');
+  if(!all.length){ $('savedList').innerHTML = '<p class="empty">No saved readings yet. After a reading, enter a name and tap Save reading.</p>'; return; }
+  $('savedList').innerHTML = [...by.entries()].map(([name, list]) => `<details class="person" open><summary>${esc(name)}<small>${list.length} reading${list.length>1?'s':''}</small></summary><div class="entries">${
+    list.map(r => `<div class="entry"><img src="${esc(r.thumb)}" alt=""><div><div class="meta">${esc(fmtDate(r.date))} · ${esc(r.hand)} hand${r.edited?' · corrected':''}</div><div class="gist">${esc(r.gist)}</div>
+      <div class="acts" data-id="${r.id}"><button type="button" data-act="open">Open</button><button type="button" data-act="del">Delete</button></div></div></div>`).join('')}</div></details>`).join('');
+}
+$('savedList').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if(!b) return; const box = b.closest('.acts'), id = +box.dataset.id;
+  if(b.dataset.act === 'del'){ box.innerHTML = `<span class="small">Delete this reading?</span><button type="button" data-act="yes">Delete</button><button type="button" data-act="no">Keep</button>`; return; }
+  if(b.dataset.act === 'no'){ renderSaved(); return; }
+  if(b.dataset.act === 'yes'){ await store('readwrite', st => st.delete(id)); renderSaved(); return; }
+  if(b.dataset.act === 'open'){ const rec = await store('readonly', st => st.get(id)); if(rec) openRecord(rec); }
+});
+async function openRecord(rec){
+  const img = await loadImage(rec.crop), c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext('2d').drawImage(img, 0, 0);
+  state.crop = { canvas:c, pts: rec.pts, flipped: rec.flipped };
+  state.mask = new Uint8Array(rec.mask); state.modelMask = state.mask.slice(); state.undo = []; state.replaced = {}; state.edited = !!rec.edited; state.editedBase = !!rec.edited; state.tattvaOverride = rec.tattva || null;
+  $('hand').value = rec.hand; setMountState(rec.mounts); setSigns(rec.signs); $('notes').value = rec.notes || ''; $('person').value = rec.person;
+  setEditing(false); recompute();
+  setStatus(`Showing ${esc(rec.person)}’s reading from ${esc(fmtDate(rec.date))}. Saving again adds a new dated entry.`);
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+function b64(u8){ let s = ''; for(let i=0;i<u8.length;i+=0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i+0x8000)); return btoa(s); }
+function unb64(str){ const s = atob(str), u = new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i] = s.charCodeAt(i); return u; }
+$('exportBtn').addEventListener('click', async () => {
+  const all = await store('readonly', st => st.getAll());
+  if(!all.length){ $('backupMsg').textContent = 'Nothing to export yet.'; return; }
+  const data = { app:'hasta-samudrika', version:1, exported: Date.now(), readings: all.map(r => ({ ...r, id: undefined, mask: b64(r.mask) })) };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type:'application/json' })), a = document.createElement('a');
+  a.href = url; a.download = `samudrika-backup-${new Date().toLocaleDateString('en-CA')}.json`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000); $('backupMsg').textContent = `Exported ${all.length} reading${all.length>1?'s':''}.`;
+});
+$('importFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if(!f) return;
+  try{
+    const data = JSON.parse(await f.text()); if(data.app !== 'hasta-samudrika' || !Array.isArray(data.readings)) throw new Error('This isn’t a Samudrika backup file.');
+    for(const r of data.readings){ const { id, ...rest } = r; await store('readwrite', st => st.add({ ...rest, mask: unb64(r.mask) })); }
+    $('backupMsg').textContent = `Imported ${data.readings.length} reading${data.readings.length>1?'s':''}.`; renderSaved();
+  } catch(err){ $('backupMsg').textContent = 'Import failed: ' + (err.message || err); }
+  e.target.value = '';
+});
+renderSaved();
+window.__samudrika = state;
 $('copyBtn').addEventListener('click', async () => {
   const L = state.lines, parts = ['Hasta Sāmudrika reading'];
   if(L){ parts.push('', 'Āyu rekhā (heart line)', ...L.ayu.facts.map(f=>`- ${f[0]}: ${f[1]}`), ...L.ayu.text,
     '', 'Mātṛ rekhā (head line)', ...L.matru.facts.map(f=>`- ${f[0]}: ${f[1]}`), ...L.matru.text,
     '', 'Pitṛ rekhā (life line)', ...L.pitru.facts.map(f=>`- ${f[0]}: ${f[1]}`), ...L.pitru.text);
-    if(state.fingers) parts.push('', 'Aṅguli (fingers)', ...state.fingers); }
+    if(state.fingers) parts.push('', 'Aṅguli (fingers)', ...state.fingers);
+    const tk = currentTattva(); if(tk) parts.push('', 'Hasta prakṛti (hand type)', `${TATTVA[tk].n}: ${TATTVA[tk].t}`, '', 'Aṅguṣṭha (thumb)', ...readThumb(state.hand));
+    if(state.edited) parts.push('', '(Lines corrected by hand.)'); }
   parts.push('', 'Summary', ...synthesis());
   const notes = $('notes').value.trim(); if(notes) parts.push('', "Reader's notes", notes);
   const txt = parts.join('\n');
